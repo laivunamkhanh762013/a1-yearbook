@@ -1,0 +1,452 @@
+[
+  {
+    "id": "teacher",
+    "name": "Nguyễn Thùy Linh",
+    "dob": "25/07/1998",
+    "nick": "Linhh Sử (GVCN)",
+    "img": "assets/Teacher.jpg",
+    "category": "other",
+    "status": "normal",
+    "role": "teacher"
+  },
+  {
+    "id": "student_1",
+    "name": "Nguyễn Vũ Bảo An",
+    "dob": "13/04/2013",
+    "nick": "Thiên Tài Tiếng Anh",
+    "img": "assets/NguyenVuBaoAn.jpg",
+    "category": "english",
+    "status": "normal",
+    "role": "student"
+  },
+  {
+    "id": "student_2",
+    "name": "Phạm Thúy An",
+    "dob": "06/06/2013",
+    "nick": "Đứa trẻ im lặng",
+    "img": "assets/PhamThuyAn.jpg",
+    "category": "english",
+    "status": "normal",
+    "role": "student"
+  },
+  {
+    "id": "student_3",
+    "name": "Trần Ngọc Bảo An",
+    "dob": "12/03/2013",
+    "nick": "Thiên tài Văn học",
+    "img": "assets/TranNgocBaoAn.jpg",
+    "category": "literature",
+    "status": "normal",
+    "role": "student"
+  },
+  {
+    "id": "student_4",
+    "name": "Lê Bảo Anh",
+    "dob": "30/06/2013",
+    "nick": "Thiên tài Văn học",
+    "img": "assets/LeBaoAnh.jpg",
+    "category": "literature",
+    "status": "transferred_school",
+    "role": "student"
+  },
+  {
+    "id": "student_5",
+    "name": "Nguyễn Tùng Bách",
+    "dob": "06/01/2013",
+    "nick": "Thiên Tài Toán Học",
+    "img": "assets/NguyenTungBach.jpg",
+    "category": "math",
+    "status": "transferred_class",
+    "role": "student"
+  },
+  {
+    "id": "student_6",
+    "name": "Nguyễn Tùng Lâm",
+    "dob": "04/05/2013",
+    "nick": "Tý",
+    "img": "assets/NguyenTungLam.jpg",
+    "category": "sport",
+    "status": "new_student",
+    "role": "student"
+  },
+  {
+    "id": "student_7",
+    "name": "Dương Thanh Bình",
+    "dob": "12/12/2013",
+    "nick": "Thiên tài Toán học",
+    "img": "assets/DuongThanhBinh.jpg",
+    "category": "math",
+    "status": "normal",
+    "role": "student"
+  },
+  {
+    "id": "student_8",
+    "name": "Nguyễn Ngọc Bảo Châu",
+    "dob": "06/08/2013",
+    "nick": "Châu Chấu",
+    "img": "assets/NguyenNgocBaoChau.jpg",
+    "category": "other",
+    "status": "normal",
+    "role": "student"
+  },
+  {
+    "id": "student_9",
+    "name": "Nguyễn Thùy Chi",
+    "dob": "08/07/2013",
+    "nick": "Thiên Tài mọi môn",
+    "img": "assets/NguyenThuyChi.jpg",
+    "category": "math",
+    "status": "normal",
+    "role": "student"
+  },
+  {
+    "id": "student_10",
+    "name": "Lê Nguyễn Thùy Dương",
+    "dob": "05/04/2013",
+    "nick": "...",
+    "img": "assets/LeNguyenThuyDuong.jpg",
+    "category": "other",
+    "status": "normal",
+    "role": "student"
+  },
+  {
+    "id": "student_11",
+    "name": "Lê Ngân Hà",
+    "dob": "06/10/2013",
+    "nick": "Cao thủ Guitar",
+    "img": "assets/LeNganHa.jpg",
+    "category": "other",
+    "status": "normal",
+    "role": "student"
+  },
+  {
+    "id": "student_12",
+    "name": "Nguyễn Minh Hà",
+    "dob": "06/12/2013",
+    "nick": "Thiên tài bóng đá",
+    "img": "assets/NguyenMinhHa.jpg",
+    "category": "sport",
+    "status": "normal",
+    "role": "student"
+  },
+  {
+    "id": "student_13",
+    "name": "Nguyễn Thanh Hà",
+    "dob": "27/05/2013",
+    "nick": "Thiên tài Tiếng Anh",
+    "img": "assets/NguyenThanhHa.jpg",
+    "category": "english",
+    "status": "normal",
+    "role": "student"
+  },
+  {
+    "id": "student_14",
+    "name": "Vũ Trung Hiếu",
+    "dob": "16/07/2013",
+    "nick": "...",
+    "img": "assets/VuTrungHieu.jpg",
+    "category": "other",
+    "status": "normal",
+    "role": "student"
+  },
+  {
+    "id": "student_15",
+    "name": "Nguyễn Đình Phúc Hưng",
+    "dob": "15/04/2013",
+    "nick": "Lau sàn Hiphop - Hitler",
+    "img": "assets/NguyenDinhPhucHung.jpg",
+    "category": "english",
+    "status": "normal",
+    "role": "student"
+  },
+  {
+    "id": "student_16",
+    "name": "Lê Minh Khang",
+    "dob": "07/01/2013",
+    "nick": "Thiên Tài Bóng Đá",
+    "img": "assets/LeMinhKhang.jpg",
+    "category": "sport",
+    "status": "normal",
+    "role": "student"
+  },
+  {
+    "id": "student_17",
+    "name": "Nguyễn Minh Khang",
+    "dob": "24/08/2013",
+    "nick": "Thiên Tài Bóng Đá",
+    "img": "assets/NguyenMinhKhang.jpg",
+    "category": "sport",
+    "status": "normal",
+    "role": "student"
+  },
+  {
+    "id": "student_18",
+    "name": "Lại Vũ Nam Khánh",
+    "dob": "07/06/2013",
+    "nick": "Thiên Tài IT",
+    "img": "assets/LaiVuNamKhanh.jpg",
+    "category": "it",
+    "status": "normal",
+    "role": "student"
+  },
+  {
+    "id": "student_19",
+    "name": "Đỗ Khắc Nguyên Khôi",
+    "dob": "22/02/2013",
+    "nick": "...",
+    "img": "assets/DoKhacNguyenKhoi.jpg",
+    "category": "other",
+    "status": "normal",
+    "role": "student"
+  },
+  {
+    "id": "student_20",
+    "name": "Trần Anh Khôi",
+    "dob": "21/03/2013",
+    "nick": "Thiên Tài Sinh học",
+    "img": "assets/TranAnhKhoi.jpg",
+    "category": "khtn",
+    "status": "normal",
+    "role": "student"
+  },
+  {
+    "id": "student_21",
+    "name": "Lê Trần Khánh Linh",
+    "dob": "05/03/2013",
+    "nick": "Thiên Tài Tiếng Anh",
+    "img": "assets/LeTranKhanhLinh.jpg",
+    "category": "english",
+    "status": "normal",
+    "role": "student"
+  },
+  {
+    "id": "student_22",
+    "name": "Ngô Gia Linh",
+    "dob": "11/10/2013",
+    "nick": "Ngô Tổng - Thiên Tài mọi môn",
+    "img": "assets/NgoGiaLinh.jpg",
+    "category": "math",
+    "status": "normal",
+    "role": "student"
+  },
+  {
+    "id": "student_23",
+    "name": "Trần Gia Linh",
+    "dob": "28/05/2013",
+    "nick": "Lớp Trưởng - Thiên tài Wushu / Vật lý",
+    "img": "assets/TranGiaLinh.jpg",
+    "category": "sport",
+    "status": "transferred_school",
+    "role": "class_monitor"
+  },
+  {
+    "id": "student_24",
+    "name": "Lê Duy Bảo Minh",
+    "dob": "16/12/2013",
+    "nick": "Thiên Tài Tiếng Anh",
+    "img": "assets/LeDuyBaoMinh.jpg",
+    "category": "english",
+    "status": "normal",
+    "role": "student"
+  },
+  {
+    "id": "student_25",
+    "name": "Vũ Đặng Hà My",
+    "dob": "01/10/2013",
+    "nick": "Bongg",
+    "img": "assets/VuDangHaMy.jpg",
+    "category": "english",
+    "status": "new_student",
+    "role": "student"
+  },
+  {
+    "id": "student_26",
+    "name": "Đàm Khánh Ngân",
+    "dob": "30/12/2013",
+    "nick": "...",
+    "img": "assets/DamKhanhNgan.jpg",
+    "category": "other",
+    "status": "normal",
+    "role": "student"
+  },
+  {
+    "id": "student_27",
+    "name": "Phạm Tuấn Nghĩa",
+    "dob": "08/05/2013",
+    "nick": "Thiên Tài Bóng Đá",
+    "img": "assets/PhamTuanNghia.jpg",
+    "category": "sport",
+    "status": "transferred_school",
+    "role": "student"
+  },
+  {
+    "id": "student_28",
+    "name": "Phạm Bảo Ngọc",
+    "dob": "25/12/2013",
+    "nick": "...",
+    "img": "assets/PhamBaoNgoc.jpg",
+    "category": "other",
+    "status": "transferred_school",
+    "role": "student"
+  },
+  {
+    "id": "student_29",
+    "name": "Vũ Bảo Ngọc",
+    "dob": "28/10/2013",
+    "nick": "...",
+    "img": "assets/VuBaoNgoc.jpg",
+    "category": "other",
+    "status": "normal",
+    "role": "student"
+  },
+  {
+    "id": "student_30",
+    "name": "Trần Khôi Nguyên",
+    "dob": "03/09/2013",
+    "nick": "...",
+    "img": "assets/TranKhoiNguyen.jpg",
+    "category": "other",
+    "status": "normal",
+    "role": "student"
+  },
+  {
+    "id": "student_31",
+    "name": "Nguyễn Xuân Nhã",
+    "dob": "21/11/2013",
+    "nick": "Thiên Tài Toán Học",
+    "img": "assets/NguyenXuanNha.jpg",
+    "category": "math",
+    "status": "transferred_school",
+    "role": "student"
+  },
+  {
+    "id": "student_32",
+    "name": "Vũ Xuân Phúc",
+    "dob": "27/01/2013",
+    "nick": "Thiên Tài Bóng Đá",
+    "img": "assets/VuXuanPhuc.jpg",
+    "category": "sport",
+    "status": "normal",
+    "role": "student"
+  },
+  {
+    "id": "student_33",
+    "name": "Nguyễn Nhật Phương",
+    "dob": "24/09/2013",
+    "nick": "Thiên Tài Vật lý",
+    "img": "assets/NguyenNhatPhuong.jpg",
+    "category": "khtn",
+    "status": "normal",
+    "role": "student"
+  },
+  {
+    "id": "student_34",
+    "name": "Quản Bích Phượng",
+    "dob": "05/04/2013",
+    "nick": "...",
+    "img": "assets/QuanBichPhuong.jpg",
+    "category": "other",
+    "status": "normal",
+    "role": "student"
+  },
+  {
+    "id": "student_35",
+    "name": "Phạm Huy Quang",
+    "dob": "09/04/2013",
+    "nick": "...",
+    "img": "assets/PhamHuyQuang.jpg",
+    "category": "other",
+    "status": "normal",
+    "role": "student"
+  },
+  {
+    "id": "student_36",
+    "name": "Nguyễn Mạnh Quân",
+    "dob": "14/08/2013",
+    "nick": "Thiên Tài Toán Học",
+    "img": "assets/NguyenManhQuan.jpg",
+    "category": "math",
+    "status": "normal",
+    "role": "student"
+  },
+  {
+    "id": "student_37",
+    "name": "Trần Minh Quân",
+    "dob": "07/01/2013",
+    "nick": "Thiên Tài Bóng Đá",
+    "img": "assets/TranMinhQuan.jpg",
+    "category": "sport",
+    "status": "normal",
+    "role": "student"
+  },
+  {
+    "id": "student_38",
+    "name": "Nguyễn Hương Thảo",
+    "dob": "22/02/2013",
+    "nick": "Thiên Tài Tiếng Anh",
+    "img": "assets/NguyenHuongThao.jpg",
+    "category": "english",
+    "status": "normal",
+    "role": "student"
+  },
+  {
+    "id": "student_39",
+    "name": "Phạm Anh Thư",
+    "dob": "08/02/2013",
+    "nick": "Tiểu Thư Cao Quý✨ - Thiên Tài Tiếng Anh",
+    "img": "assets/PhamAnhThu.jpg",
+    "category": "english",
+    "status": "normal",
+    "role": "student"
+  },
+  {
+    "id": "student_40",
+    "name": "Nguyễn Khánh Trang",
+    "dob": "23/02/2013",
+    "nick": "Thiên tài Hóa Học",
+    "img": "assets/NguyenKhanhTrang.jpg",
+    "category": "khtn",
+    "status": "normal",
+    "role": "student"
+  },
+  {
+    "id": "student_41",
+    "name": "Hoàng Cẩm Tú",
+    "dob": "05/11/2013",
+    "nick": "...",
+    "img": "assets/HoangCamTu.jpg",
+    "category": "other",
+    "status": "transferred_school",
+    "role": "student"
+  },
+  {
+    "id": "student_42",
+    "name": "Nguyễn Minh Tuấn",
+    "dob": "14/02/2013",
+    "nick": "...",
+    "img": "assets/NguyenMinhTuan.jpg",
+    "category": "other",
+    "status": "normal",
+    "role": "student"
+  },
+  {
+    "id": "student_43",
+    "name": "Bùi Lâm Tuệ",
+    "dob": "16/12/2013",
+    "nick": "Quái Vật Văn Văn Văn😈",
+    "img": "assets/BuiLamTue.jpg",
+    "category": "literature",
+    "status": "normal",
+    "role": "student"
+  },
+  {
+    "id": "student_44",
+    "name": "Bùi Thế Vinh",
+    "dob": "19/09/2013",
+    "nick": "Thiên tài Tiếng Anh",
+    "img": "assets/BuiTheVinh.jpg",
+    "category": "english",
+    "status": "normal",
+    "role": "student"
+  }
+]

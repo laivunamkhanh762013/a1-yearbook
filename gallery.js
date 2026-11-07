@@ -12,7 +12,7 @@
  * - Glassmorphism + cinematic dark UI
  */
 
-const memoriesA1List = [
+let memoriesA1List = [
   "A1/SanPhamVideoLop8A1.mp4", "A1/1791217235661_405223355446798242_6444900636588119117.mp4", "A1/7879257806846.mp4", "A1/anh145.jpg", "A1/video7.mp4", "A1/anh132.jpg", "A1/video8.mp4", "A1/anh133.jpg",
   "A1/video9.mp4", "A1/anh134.jpg", "A1/video6.mp4", "A1/anh136.jpg", "A1/video2.mp4",
   "A1/anh135.jpg", "A1/video3.mp4", "A1/anh137.jpg", "A1/video5.mp4", "A1/anh138.jpg",
@@ -69,7 +69,7 @@ const GalleryA1 = {
     zoomHintTimeout: null
   },
 
-  init() {
+  async init() {
     this.container = document.querySelector('.memories-a1-container');
     this.modal = document.getElementById('memoryModalA1');
     this.modalContent = document.querySelector('.memories-a1-modal-content');
@@ -79,6 +79,22 @@ const GalleryA1 = {
     this.reactionsWrap = document.querySelector('.memories-a1-reactions');
 
     this.createModalTools();
+
+    // Async hydration from data/memories.json when running on a web server
+    if (typeof fetch === 'function' && window.location.protocol !== 'file:') {
+      try {
+        const res = await fetch('data/memories.json');
+        if (res.ok) {
+          const data = await res.json();
+          if (Array.isArray(data) && data.length > 0) {
+            memoriesA1List = data;
+          }
+        }
+      } catch (err) {
+        console.warn('Fallback to embedded memories:', err);
+      }
+    }
+
     this.prepareMedia();
     this.renderInitial();
     this.bindEvents();
@@ -203,17 +219,62 @@ const GalleryA1 = {
     if (this.state.observer) this.state.observer.disconnect();
     const videos = this.container.querySelectorAll('.memories-a1-preview-video');
     if (!videos.length) return;
+
+    // Tối ưu chống lag: Trên mobile hoặc máy yếu hoặc bật Lite Mode, không tự phát video nền
+    const isLite = document.body.classList.contains('lite-mode');
+    const isMobile = window.innerWidth < 768 || (navigator.hardwareConcurrency && navigator.hardwareConcurrency < 4);
+    if (isLite || isMobile) {
+      videos.forEach(v => { try { v.pause(); } catch(e){} });
+      return;
+    }
+
+    // Chỉ phát tối đa 1 video duy nhất gần tâm màn hình nhất để tránh drop FPS
+    let currentPlaying = null;
     const observer = new IntersectionObserver((entries) => {
+      let bestVideo = null;
+      let maxRatio = 0;
+
       entries.forEach(entry => {
-        const video = entry.target;
-        if (entry.isIntersecting) {
-          video.play().catch(() => {});
-        } else {
-          video.pause();
+        const v = entry.target;
+        if (!entry.isIntersecting) {
+          try { v.pause(); } catch(e){}
+          if (currentPlaying === v) currentPlaying = null;
+        } else if (entry.intersectionRatio > maxRatio) {
+          maxRatio = entry.intersectionRatio;
+          bestVideo = v;
         }
       });
-    }, { threshold: 0.25 });
-    videos.forEach(v => observer.observe(v));
+
+      if (bestVideo && bestVideo !== currentPlaying && maxRatio >= 0.3) {
+        if (currentPlaying) {
+          try { currentPlaying.pause(); } catch(e){}
+        }
+        currentPlaying = bestVideo;
+        currentPlaying.play().catch(() => {});
+      }
+    }, { threshold: [0.1, 0.3, 0.6] });
+
+    videos.forEach(v => {
+      observer.observe(v);
+      // Hover để xem trước trên Desktop
+      const parent = v.closest('.memories-a1-item');
+      if (parent && !parent.dataset.hoverBound) {
+        parent.dataset.hoverBound = 'true';
+        parent.addEventListener('mouseenter', () => {
+          if (currentPlaying && currentPlaying !== v) {
+            try { currentPlaying.pause(); } catch(e){}
+          }
+          currentPlaying = v;
+          v.play().catch(() => {});
+        });
+        parent.addEventListener('mouseleave', () => {
+          if (currentPlaying === v) {
+            try { v.pause(); } catch(e){}
+            currentPlaying = null;
+          }
+        });
+      }
+    });
     this.state.observer = observer;
   },
 
@@ -299,6 +360,7 @@ const GalleryA1 = {
     const reactions = this.modalContent.querySelector('.memories-a1-reactions');
     this.modalContent.insertBefore(media, reactions);
     this.modal.classList.add('active');
+    document.querySelectorAll('#featuredA1Video1, #featuredA1Video2').forEach(v => { try { v.pause(); } catch(e){} });
     document.body.style.overflow = 'hidden';
   },
 
@@ -450,7 +512,8 @@ const GalleryA1 = {
 
   updateReactionBadges() {
     this.reactionBtns.forEach(btn => {
-      const emoji = btn.textContent.trim();
+      const emoji = btn.dataset.emoji || (btn.childNodes[0] ? btn.childNodes[0].textContent.trim() : btn.textContent.trim());
+      btn.dataset.emoji = emoji;
       const count = this.state.reactionCounts[emoji] || 0;
       const existing = btn.querySelector('.memories-a1-reaction-count');
       if (count > 0) {
@@ -632,7 +695,8 @@ const GalleryA1 = {
 
     // Reaction buttons
     this.reactionBtns.forEach(btn => {
-      const emoji = btn.textContent.trim();
+      const emoji = btn.dataset.emoji || (btn.childNodes[0] ? btn.childNodes[0].textContent.trim() : btn.textContent.trim());
+      btn.dataset.emoji = emoji;
 
       btn.addEventListener('click', (e) => {
         e.stopPropagation();
@@ -673,7 +737,7 @@ const GalleryA1 = {
     document.addEventListener('mousemove', (e) => {
       const menu = document.querySelector('.memories-a1-delete-menu');
       if (!menu) return;
-      const btn = Array.from(this.reactionBtns).find(b => b.textContent.trim() === menu.dataset.emoji);
+      const btn = Array.from(this.reactionBtns).find(b => (b.dataset.emoji || (b.childNodes[0] ? b.childNodes[0].textContent.trim() : b.textContent.trim())) === menu.dataset.emoji);
       if (!btn) return;
       const isOnBtn = btn.contains(e.target);
       const isOnMenu = menu.contains(e.target);
@@ -686,4 +750,8 @@ const GalleryA1 = {
   }
 };
 
-document.addEventListener('DOMContentLoaded', () => GalleryA1.init());
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', () => GalleryA1.init());
+} else {
+  GalleryA1.init();
+}

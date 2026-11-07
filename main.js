@@ -14,16 +14,23 @@ function debounce(fn, ms) {
 }
 
 // ====== FIREBASE INIT ======
-firebase.initializeApp({
-  apiKey:"AIzaSyAGk_PVH9MHzZ3HhgFVf7c1hdH1d-i9yhc",
-  authDomain:"a1-chat-52003.firebaseapp.com",
-  databaseURL:"https://a1-chat-52003-default-rtdb.asia-southeast1.firebasedatabase.app",
-  projectId:"a1-chat-52003",
-  storageBucket:"a1-chat-52003.firebasestorage.app",
-  messagingSenderId:"690983023454",
-  appId:"1:690983023454:web:ebeb8a12b11ffc46f715cf"
-});
-const db = firebase.database();
+let db = null;
+if (typeof firebase !== 'undefined' && firebase.initializeApp) {
+  try {
+    firebase.initializeApp({
+      apiKey:"AIzaSyAGk_PVH9MHzZ3HhgFVf7c1hdH1d-i9yhc",
+      authDomain:"a1-chat-52003.firebaseapp.com",
+      databaseURL:"https://a1-chat-52003-default-rtdb.asia-southeast1.firebasedatabase.app",
+      projectId:"a1-chat-52003",
+      storageBucket:"a1-chat-52003.firebasestorage.app",
+      messagingSenderId:"690983023454",
+      appId:"1:690983023454:web:ebeb8a12b11ffc46f715cf"
+    });
+    db = firebase.database();
+  } catch (err) {
+    console.warn('Firebase init warning:', err);
+  }
+}
 
 // ====== IMAGE PATH HELPER (local patch) ======
 function getImgUrl(path) {
@@ -33,52 +40,52 @@ function getImgUrl(path) {
 }
 
 // ====== MEMBER DATA ======
-const members = [
-  {name:"Nguyễn Thùy Linh",      dob:"25/07/1998", nick:"Linhh Sử (GVCN)",                       img:"Teacher.jpg"},
+let members = [
+  {name:"Nguyễn Thùy Linh",      dob:"25/07/1998", nick:"Linhh Sử (GVCN)",                       img:"assets/Teacher.jpg"},
   {name:"Nguyễn Vũ Bảo An",      dob:"13/04/2013", nick:"Thiên Tài Tiếng Anh",                    img:"assets/NguyenVuBaoAn.jpg"},
-  {name:"Phạm Thúy An",          dob:"06/06/2013", nick:"Đứa trẻ im lặng",                        img:"PhamThuyAn.jpg"},
-  {name:"Trần Ngọc Bảo An",      dob:"12/03/2013", nick:"Thiên tài Văn học",                      img:"TranNgocBaoAn.jpg"},
-  {name:"Lê Bảo Anh",            dob:"30/06/2013", nick:"Thiên tài Văn học",                      img:"LeBaoAnh.jpg"},
-  {name:"Nguyễn Tùng Bách",      dob:"06/01/2013", nick:"Thiên Tài Toán Học",                     img:"NguyenTungBach.jpg"},
-  {name:"Nguyễn Tùng Lâm",       dob:"04/05/2013", nick:"Tý",                                        img:"NguyenTungLam.jpg"},
-  {name:"Dương Thanh Bình",      dob:"12/12/2013", nick:"Thiên tài Toán học",                     img:"DuongThanhBinh.jpg"},
-  {name:"Nguyễn Ngọc Bảo Châu",  dob:"06/08/2013", nick:"Châu Chấu",                              img:"NguyenNgocBaoChau.jpg"},
-  {name:"Nguyễn Thùy Chi",       dob:"08/07/2013", nick:"Thiên Tài mọi môn",                      img:"NguyenThuyChi.jpg"},
-  {name:"Lê Nguyễn Thùy Dương",  dob:"05/04/2013", nick:"...",                                    img:"LeNguyenThuyDuong.jpg"},
-  {name:"Lê Ngân Hà",            dob:"06/10/2013", nick:"Cao thủ Guitar",                         img:"LeNganHa.jpg"},
-  {name:"Nguyễn Minh Hà",        dob:"06/12/2013", nick:"Thiên tài bóng đá",                      img:"NguyenMinhHa.jpg"},
-  {name:"Nguyễn Thanh Hà",       dob:"27/05/2013", nick:"Thiên tài Tiếng Anh",                    img:"NguyenThanhHa.jpg"},
-  {name:"Vũ Trung Hiếu",         dob:"16/07/2013", nick:"...",                                    img:"VuTrungHieu.jpg"},
-  {name:"Nguyễn Đình Phúc Hưng", dob:"15/04/2013", nick:"Lau sàn Hiphop - Hitler",                img:"NguyenDinhPhucHung.jpg"},
-  {name:"Lê Minh Khang",         dob:"07/01/2013", nick:"Thiên Tài Bóng Đá",                      img:"LeMinhKhang.jpg"},
-  {name:"Nguyễn Minh Khang",     dob:"24/08/2013", nick:"Thiên Tài Bóng Đá",                      img:"NguyenMinhKhang.jpg"},
-  {name:"Lại Vũ Nam Khánh",      dob:"07/06/2013", nick:"Thiên Tài IT",                           img:"LaiVuNamKhanh.jpg"},
-  {name:"Đỗ Khắc Nguyên Khôi",   dob:"22/02/2013", nick:"...",                                    img:"DoKhacNguyenKhoi.jpg"},
-  {name:"Trần Anh Khôi",         dob:"21/03/2013", nick:"Thiên Tài Sinh học",                     img:"TranAnhKhoi.jpg"},
-  {name:"Lê Trần Khánh Linh",    dob:"05/03/2013", nick:"Thiên Tài Tiếng Anh",                    img:"LeTranKhanhLinh.jpg"},
-  {name:"Ngô Gia Linh",          dob:"11/10/2013", nick:"Ngô Tổng - Thiên Tài mọi môn",           img:"NgoGiaLinh.jpg"},
-  {name:"Trần Gia Linh",         dob:"28/05/2013", nick:"Lớp Trưởng - Thiên tài Wushu / Vật lý",  img:"TranGiaLinh.jpg"},
-  {name:"Lê Duy Bảo Minh",       dob:"16/12/2013", nick:"Thiên Tài Tiếng Anh",                    img:"LeDuyBaoMinh.jpg"},
-  {name:"Vũ Đặng Hà My",         dob:"01/10/2013", nick:"Bongg",                                   img:"VuDangHaMy.jpg"},
-  {name:"Đàm Khánh Ngân",        dob:"30/12/2013", nick:"...",                                    img:"DamKhanhNgan.jpg"},
-  {name:"Phạm Tuấn Nghĩa",       dob:"08/05/2013", nick:"Thiên Tài Bóng Đá",                      img:"PhamTuanNghia.jpg"},
-  {name:"Phạm Bảo Ngọc",         dob:"25/12/2013", nick:"...",                                    img:"PhamBaoNgoc.jpg"},
-  {name:"Vũ Bảo Ngọc",           dob:"28/10/2013", nick:"...",                                    img:"VuBaoNgoc.jpg"},
-  {name:"Trần Khôi Nguyên",      dob:"03/09/2013", nick:"...",                                    img:"TranKhoiNguyen.jpg"},
-  {name:"Nguyễn Xuân Nhã",       dob:"21/11/2013", nick:"Thiên Tài Toán Học",                     img:"NguyenXuanNha.jpg"},
-  {name:"Vũ Xuân Phúc",          dob:"27/01/2013", nick:"Thiên Tài Bóng Đá",                      img:"VuXuanPhuc.jpg"},
-  {name:"Nguyễn Nhật Phương",    dob:"24/09/2013", nick:"Thiên Tài Vật lý",                       img:"NguyenNhatPhuong.jpg"},
-  {name:"Quản Bích Phượng",      dob:"05/04/2013", nick:"...",                                    img:"QuanBichPhuong.jpg"},
-  {name:"Phạm Huy Quang",        dob:"09/04/2013", nick:"...",                                    img:"PhamHuyQuang.jpg"},
-  {name:"Nguyễn Mạnh Quân",      dob:"14/08/2013", nick:"Thiên Tài Toán Học",                     img:"NguyenManhQuan.jpg"},
-  {name:"Trần Minh Quân",        dob:"07/01/2013", nick:"Thiên Tài Bóng Đá",                      img:"TranMinhQuan.jpg"},
-  {name:"Nguyễn Hương Thảo",     dob:"22/02/2013", nick:"Thiên Tài Tiếng Anh",                    img:"NguyenHuongThao.jpg"},
-  {name:"Phạm Anh Thư",          dob:"08/02/2013", nick:"Tiểu Thư Cao Quý✨ - Thiên Tài Tiếng Anh",img:"PhamAnhThu.jpg"},
-  {name:"Nguyễn Khánh Trang",    dob:"23/02/2013", nick:"Thiên tài Hóa Học",                      img:"NguyenKhanhTrang.jpg"},
-  {name:"Hoàng Cẩm Tú",          dob:"05/11/2013", nick:"...",                                    img:"HoangCamTu.jpg"},
-  {name:"Nguyễn Minh Tuấn",      dob:"14/02/2013", nick:"...",                                    img:"NguyenMinhTuan.jpg"},
-  {name:"Bùi Lâm Tuệ",           dob:"16/12/2013", nick:"Quái Vật Văn Văn Văn😈",                 img:"BuiLamTue.jpg"},
-  {name:"Bùi Thế Vinh",          dob:"19/09/2013", nick:"Thiên tài Tiếng Anh",                    img:"BuiTheVinh.jpg"},
+  {name:"Phạm Thúy An",          dob:"06/06/2013", nick:"Đứa trẻ im lặng",                        img:"assets/PhamThuyAn.jpg"},
+  {name:"Trần Ngọc Bảo An",      dob:"12/03/2013", nick:"Thiên tài Văn học",                      img:"assets/TranNgocBaoAn.jpg"},
+  {name:"Lê Bảo Anh",            dob:"30/06/2013", nick:"Thiên tài Văn học",                      img:"assets/LeBaoAnh.jpg"},
+  {name:"Nguyễn Tùng Bách",      dob:"06/01/2013", nick:"Thiên Tài Toán Học",                     img:"assets/NguyenTungBach.jpg"},
+  {name:"Nguyễn Tùng Lâm",       dob:"04/05/2013", nick:"Tý",                                        img:"assets/NguyenTungLam.jpg"},
+  {name:"Dương Thanh Bình",      dob:"12/12/2013", nick:"Thiên tài Toán học",                     img:"assets/DuongThanhBinh.jpg"},
+  {name:"Nguyễn Ngọc Bảo Châu",  dob:"06/08/2013", nick:"Châu Chấu",                              img:"assets/NguyenNgocBaoChau.jpg"},
+  {name:"Nguyễn Thùy Chi",       dob:"08/07/2013", nick:"Thiên Tài mọi môn",                      img:"assets/NguyenThuyChi.jpg"},
+  {name:"Lê Nguyễn Thùy Dương",  dob:"05/04/2013", nick:"...",                                    img:"assets/LeNguyenThuyDuong.jpg"},
+  {name:"Lê Ngân Hà",            dob:"06/10/2013", nick:"Cao thủ Guitar",                         img:"assets/LeNganHa.jpg"},
+  {name:"Nguyễn Minh Hà",        dob:"06/12/2013", nick:"Thiên tài bóng đá",                      img:"assets/NguyenMinhHa.jpg"},
+  {name:"Nguyễn Thanh Hà",       dob:"27/05/2013", nick:"Thiên tài Tiếng Anh",                    img:"assets/NguyenThanhHa.jpg"},
+  {name:"Vũ Trung Hiếu",         dob:"16/07/2013", nick:"...",                                    img:"assets/VuTrungHieu.jpg"},
+  {name:"Nguyễn Đình Phúc Hưng", dob:"15/04/2013", nick:"Lau sàn Hiphop - Hitler",                img:"assets/NguyenDinhPhucHung.jpg"},
+  {name:"Lê Minh Khang",         dob:"07/01/2013", nick:"Thiên Tài Bóng Đá",                      img:"assets/LeMinhKhang.jpg"},
+  {name:"Nguyễn Minh Khang",     dob:"24/08/2013", nick:"Thiên Tài Bóng Đá",                      img:"assets/NguyenMinhKhang.jpg"},
+  {name:"Lại Vũ Nam Khánh",      dob:"07/06/2013", nick:"Thiên Tài IT",                           img:"assets/LaiVuNamKhanh.jpg"},
+  {name:"Đỗ Khắc Nguyên Khôi",   dob:"22/02/2013", nick:"...",                                    img:"assets/DoKhacNguyenKhoi.jpg"},
+  {name:"Trần Anh Khôi",         dob:"21/03/2013", nick:"Thiên Tài Sinh học",                     img:"assets/TranAnhKhoi.jpg"},
+  {name:"Lê Trần Khánh Linh",    dob:"05/03/2013", nick:"Thiên Tài Tiếng Anh",                    img:"assets/LeTranKhanhLinh.jpg"},
+  {name:"Ngô Gia Linh",          dob:"11/10/2013", nick:"Ngô Tổng - Thiên Tài mọi môn",           img:"assets/NgoGiaLinh.jpg"},
+  {name:"Trần Gia Linh",         dob:"28/05/2013", nick:"Lớp Trưởng - Thiên tài Wushu / Vật lý",  img:"assets/TranGiaLinh.jpg"},
+  {name:"Lê Duy Bảo Minh",       dob:"16/12/2013", nick:"Thiên Tài Tiếng Anh",                    img:"assets/LeDuyBaoMinh.jpg"},
+  {name:"Vũ Đặng Hà My",         dob:"01/10/2013", nick:"Bongg",                                   img:"assets/VuDangHaMy.jpg"},
+  {name:"Đàm Khánh Ngân",        dob:"30/12/2013", nick:"...",                                    img:"assets/DamKhanhNgan.jpg"},
+  {name:"Phạm Tuấn Nghĩa",       dob:"08/05/2013", nick:"Thiên Tài Bóng Đá",                      img:"assets/PhamTuanNghia.jpg"},
+  {name:"Phạm Bảo Ngọc",         dob:"25/12/2013", nick:"...",                                    img:"assets/PhamBaoNgoc.jpg"},
+  {name:"Vũ Bảo Ngọc",           dob:"28/10/2013", nick:"...",                                    img:"assets/VuBaoNgoc.jpg"},
+  {name:"Trần Khôi Nguyên",      dob:"03/09/2013", nick:"...",                                    img:"assets/TranKhoiNguyen.jpg"},
+  {name:"Nguyễn Xuân Nhã",       dob:"21/11/2013", nick:"Thiên Tài Toán Học",                     img:"assets/NguyenXuanNha.jpg"},
+  {name:"Vũ Xuân Phúc",          dob:"27/01/2013", nick:"Thiên Tài Bóng Đá",                      img:"assets/VuXuanPhuc.jpg"},
+  {name:"Nguyễn Nhật Phương",    dob:"24/09/2013", nick:"Thiên Tài Vật lý",                       img:"assets/NguyenNhatPhuong.jpg"},
+  {name:"Quản Bích Phượng",      dob:"05/04/2013", nick:"...",                                    img:"assets/QuanBichPhuong.jpg"},
+  {name:"Phạm Huy Quang",        dob:"09/04/2013", nick:"...",                                    img:"assets/PhamHuyQuang.jpg"},
+  {name:"Nguyễn Mạnh Quân",      dob:"14/08/2013", nick:"Thiên Tài Toán Học",                     img:"assets/NguyenManhQuan.jpg"},
+  {name:"Trần Minh Quân",        dob:"07/01/2013", nick:"Thiên Tài Bóng Đá",                      img:"assets/TranMinhQuan.jpg"},
+  {name:"Nguyễn Hương Thảo",     dob:"22/02/2013", nick:"Thiên Tài Tiếng Anh",                    img:"assets/NguyenHuongThao.jpg"},
+  {name:"Phạm Anh Thư",          dob:"08/02/2013", nick:"Tiểu Thư Cao Quý✨ - Thiên Tài Tiếng Anh",img:"assets/PhamAnhThu.jpg"},
+  {name:"Nguyễn Khánh Trang",    dob:"23/02/2013", nick:"Thiên tài Hóa Học",                      img:"assets/NguyenKhanhTrang.jpg"},
+  {name:"Hoàng Cẩm Tú",          dob:"05/11/2013", nick:"...",                                    img:"assets/HoangCamTu.jpg"},
+  {name:"Nguyễn Minh Tuấn",      dob:"14/02/2013", nick:"...",                                    img:"assets/NguyenMinhTuan.jpg"},
+  {name:"Bùi Lâm Tuệ",           dob:"16/12/2013", nick:"Quái Vật Văn Văn Văn😈",                 img:"assets/BuiLamTue.jpg"},
+  {name:"Bùi Thế Vinh",          dob:"19/09/2013", nick:"Thiên tài Tiếng Anh",                    img:"assets/BuiTheVinh.jpg"},
 ];
 
 const moods = [
@@ -104,36 +111,50 @@ const timelineEvents = [
   {icon:"☀️",text:"01/06/2026 — BẮT ĐẦU NGHỈ HÈ! 🎉"},
 ];
 
+// ====== SCROLL REVEAL OBSERVER ======
+const ro = new IntersectionObserver(entries => {
+  entries.forEach(e => { if(e.isIntersecting){e.target.classList.add('visible');ro.unobserve(e.target);} });
+},{threshold:0.07});
+function observeReveals() {
+  document.querySelectorAll('.reveal:not(.visible)').forEach(el => ro.observe(el));
+}
+
 // ====== TIMELINE (Enhanced) ======
-const tlList = document.getElementById('timelineList');
-timelineEvents.forEach((e,i) => {
-  const wrap = document.createElement('div');
-  wrap.className = 'tl-enhanced-item reveal';
-  wrap.style.transitionDelay = (i*0.07)+'s';
-  const dot = document.createElement('div');
-  dot.className = 'tl-enhanced-dot';
-  const card = document.createElement('div');
-  card.className = 'tl-enhanced-card';
-  const dateMatch = e.text.match(/^(\d{2}\/\d{2}(?:\/\d{4})?)/);
-  if (dateMatch) {
-    const dateSpan = document.createElement('span');
-    dateSpan.className = 'tl-enhanced-date';
-    dateSpan.textContent = '📅 ' + dateMatch[1];
-    card.appendChild(dateSpan);
-    const textSpan = document.createElement('span');
-    textSpan.className = 'tl-enhanced-text';
-    textSpan.textContent = e.icon + ' ' + e.text.replace(dateMatch[0],'').trim();
-    card.appendChild(textSpan);
-  } else {
-    const textSpan = document.createElement('span');
-    textSpan.className = 'tl-enhanced-text';
-    textSpan.textContent = e.icon + ' ' + e.text;
-    card.appendChild(textSpan);
-  }
-  wrap.appendChild(dot);
-  wrap.appendChild(card);
-  tlList.appendChild(wrap);
-});
+function renderTimeline(events) {
+  const tlList = document.getElementById('timelineList');
+  if (!tlList) return;
+  tlList.innerHTML = '';
+  events.forEach((e, i) => {
+    const wrap = document.createElement('div');
+    wrap.className = 'tl-enhanced-item reveal';
+    wrap.style.transitionDelay = (i * 0.07) + 's';
+    const dot = document.createElement('div');
+    dot.className = 'tl-enhanced-dot';
+    const card = document.createElement('div');
+    card.className = 'tl-enhanced-card';
+    const dateMatch = e.text.match(/^(\d{2}\/\d{2}(?:\/\d{4})?)/);
+    if (dateMatch) {
+      const dateSpan = document.createElement('span');
+      dateSpan.className = 'tl-enhanced-date';
+      dateSpan.textContent = '📅 ' + dateMatch[1];
+      card.appendChild(dateSpan);
+      const textSpan = document.createElement('span');
+      textSpan.className = 'tl-enhanced-text';
+      textSpan.textContent = e.icon + ' ' + e.text.replace(dateMatch[0], '').trim();
+      card.appendChild(textSpan);
+    } else {
+      const textSpan = document.createElement('span');
+      textSpan.className = 'tl-enhanced-text';
+      textSpan.textContent = e.icon + ' ' + e.text;
+      card.appendChild(textSpan);
+    }
+    wrap.appendChild(dot);
+    wrap.appendChild(card);
+    tlList.appendChild(wrap);
+  });
+  if (typeof observeReveals === 'function') observeReveals();
+}
+renderTimeline(timelineEvents);
 
 // ====== MEMBER CATEGORIES ======
 const memberCategories = {
@@ -192,11 +213,6 @@ const PLACEHOLDER_URL = 'https://via.placeholder.com/160/0d0d14/ffffff?text=';
 function retryImage(img) {
   if (img.src.includes('placeholder')) return;
   const retries = parseInt(img.dataset.retry || '0');
-  if (retries === 0 && img.src.includes('/assets/')) {
-    img.dataset.retry = '1';
-    img.src = img.src.replace('/assets/', '/');
-    return;
-  }
   if (retries < MAX_IMG_RETRIES) {
     img.dataset.retry = retries + 1;
     if (!img.dataset.originalSrc) img.dataset.originalSrc = img.src.split('?')[0];
@@ -247,7 +263,7 @@ const transferredSchoolNames = [
 // Gộp lại để dùng chung (check highlight, profile badge...)
 const transferredNames = [...transferredClassNames, ...transferredSchoolNames];
 
-const studentMembers = members.slice(1);
+let studentMembers = members.slice(1);
 const pickCount = {};
 const MAX_PICK = 2;
 
@@ -268,16 +284,90 @@ if (statCountEl) statCountEl.textContent = TOTAL_MEMBERS;
 // Danh sách học sinh mới chuyển vào
 const newStudentNames = ["Vũ Đặng Hà My", "Nguyễn Tùng Lâm"];
 
+// ====== SEARCH & FILTER PILLS (UNIFIED) ======
+let activeMemberCategory = 'all';
+
+function applyMemberFilters() {
+  const searchInput = document.getElementById('searchInput');
+  const kw = searchInput ? searchInput.value : '';
+  const isEmpty = kw.length === 0;
+  const searchLower = kw.toLowerCase().trim();
+  let found = false;
+
+  document.querySelectorAll('.member-card').forEach(card => {
+    const name = card.dataset.name || '';
+    const cat = card.dataset.category || 'other';
+    const isTransferred = card.classList.contains('transferred-highlight');
+    const nameEl = card.querySelector('.mc-name');
+
+    const matchSearch = isEmpty || name.toLowerCase().includes(searchLower);
+    let matchCat = (activeMemberCategory === 'all');
+    if (activeMemberCategory === 'transferred') {
+      matchCat = isTransferred;
+    } else if (activeMemberCategory !== 'all') {
+      matchCat = (cat === activeMemberCategory);
+    }
+
+    if (matchSearch && matchCat) {
+      found = true;
+      if (card.classList.contains('search-hidden')) {
+        card.style.display = '';
+        card.offsetHeight;
+        card.classList.remove('search-hidden');
+        card.classList.add('search-visible');
+        setTimeout(() => card.classList.remove('search-visible'), 400);
+      } else {
+        card.classList.remove('search-hidden');
+      }
+      if (!isEmpty && searchLower && nameEl) {
+        const safeKw = kw.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+        const regex = new RegExp('(' + safeKw + ')', 'gi');
+        nameEl.innerHTML = name.replace(regex, '<span class="highlight">$1</span>');
+      } else if (nameEl) {
+        nameEl.textContent = name;
+      }
+    } else {
+      card.classList.add('search-hidden');
+      setTimeout(() => {
+        if (card.classList.contains('search-hidden')) {
+          card.style.display = 'none';
+        }
+      }, 300);
+    }
+  });
+
+  const noResultEl = document.getElementById('noResult');
+  if (noResultEl) noResultEl.style.display = found ? 'none' : 'block';
+}
+
+const searchInputEl = document.getElementById('searchInput');
+if (searchInputEl) {
+  searchInputEl.addEventListener('input', applyMemberFilters);
+}
+
+const filterPillsContainer = document.getElementById('filterPillsWrap');
+if (filterPillsContainer) {
+  filterPillsContainer.addEventListener('click', (e) => {
+    const pill = e.target.closest('.filter-pill');
+    if (!pill) return;
+    filterPillsContainer.querySelectorAll('.filter-pill').forEach(p => p.classList.remove('active'));
+    pill.classList.add('active');
+    activeMemberCategory = pill.dataset.cat || 'all';
+    applyMemberFilters();
+  });
+}
+
 // Render all members in main grid with special highlight for transferred members
-const grid = document.getElementById('membersGrid');
-if (grid) {
+function renderMembersGrid(list) {
+  const grid = document.getElementById('membersGrid');
+  if (!grid) return;
   grid.innerHTML = '';
-  members.forEach((m, i) => {
-    const cat = memberCategories[m.name] || 'other';
-    const isClass  = transferredClassNames.includes(m.name);
-    const isSchool = transferredSchoolNames.includes(m.name);
+  list.forEach((m, i) => {
+    const cat = m.category || memberCategories[m.name] || 'other';
+    const isClass  = m.status === 'transferred_class' || transferredClassNames.includes(m.name);
+    const isSchool = m.status === 'transferred_school' || transferredSchoolNames.includes(m.name);
     const isTransferred = isClass || isSchool;
-    const isNew = newStudentNames.includes(m.name);
+    const isNew = m.status === 'new_student' || newStudentNames.includes(m.name);
     const card = document.createElement('div');
     card.className = `member-card reveal ${isTransferred ? 'transferred-highlight' : ''} ${isNew ? 'new-student-highlight' : ''}`;
     card.style.transitionDelay = Math.min(i * 0.02, 0.4) + 's';
@@ -299,56 +389,43 @@ if (grid) {
     card.addEventListener('click', () => openProfile(m));
     grid.appendChild(card);
   });
+  observeReveals();
+  if (typeof applyMemberFilters === 'function') applyMemberFilters();
 }
+renderMembersGrid(members);
+observeReveals();
 
-// ====== SCROLL REVEAL ======
-const ro = new IntersectionObserver(entries => {
-  entries.forEach(e => { if(e.isIntersecting){e.target.classList.add('visible');ro.unobserve(e.target);} });
-},{threshold:0.07});
-document.querySelectorAll('.reveal').forEach(el => ro.observe(el));
-
-// ====== SEARCH ======
-document.getElementById('searchInput').addEventListener('input', function() {
-  const kw = this.value;
-  const isEmpty = kw.length === 0;
-  const searchLower = kw.toLowerCase().trim();
-  let found = false;
-
-  document.querySelectorAll('.member-card').forEach(card => {
-    const name = card.dataset.name;
-    const match = isEmpty || name.toLowerCase().includes(searchLower);
-    const nameEl = card.querySelector('.mc-name');
-
-    if (match) {
-      found = true;
-      if (card.classList.contains('search-hidden')) {
-        card.style.display = '';
-        card.offsetHeight;
-        card.classList.remove('search-hidden');
-        card.classList.add('search-visible');
-        setTimeout(() => card.classList.remove('search-visible'), 400);
-      } else {
-        card.classList.remove('search-hidden');
-      }
-      if (!isEmpty && searchLower) {
-        const safeKw = kw.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-        const regex = new RegExp(`(${safeKw})`, 'gi');
-        nameEl.innerHTML = name.replace(regex, '<span class="highlight">$1</span>');
-      } else {
-        nameEl.textContent = name;
-      }
-    } else {
-      card.classList.add('search-hidden');
-      setTimeout(() => {
-        if (card.classList.contains('search-hidden')) {
-          card.style.display = 'none';
+// ====== ASYNC DATA HYDRATION ======
+(async function hydrateData() {
+  if (typeof fetch !== 'function' || window.location.protocol === 'file:') return;
+  try {
+    const [memRes, tlRes] = await Promise.all([
+      fetch('data/members.json').catch(() => null),
+      fetch('data/timeline.json').catch(() => null)
+    ]);
+    if (memRes && memRes.ok) {
+      const data = await memRes.json();
+      if (Array.isArray(data) && data.length > 0) {
+        members = data;
+        studentMembers = members.slice(1);
+        renderMembersGrid(members);
+        if (typeof window.populateGuestbookDropdown === 'function') {
+          window.populateGuestbookDropdown();
         }
-      }, 300);
+      }
     }
-  });
+    if (tlRes && tlRes.ok) {
+      const tlData = await tlRes.json();
+      if (Array.isArray(tlData) && tlData.length > 0) {
+        renderTimeline(tlData);
+      }
+    }
+  } catch (err) {
+    console.warn('Hydration error:', err);
+  }
+})();
 
-  document.getElementById('noResult').style.display = found ? 'none' : 'block';
-});
+
 
 // Sticky search (debounced)
 (function() {
@@ -544,9 +621,13 @@ function pickRandom(){
     }
   },interval);
 }
-document.getElementById('btnRandom').addEventListener('click',pickRandom);
-document.getElementById('randCard').addEventListener('click',()=>{if(!spinning&&chosenMember)openProfile(chosenMember);});
-document.getElementById('randImg').style.display='none';
+function handleRandCardClick() {
+  if (!spinning && chosenMember) openProfile(chosenMember);
+}
+window.handleRandCardClick = handleRandCardClick;
+document.getElementById('btnRandom').addEventListener('click', pickRandom);
+document.getElementById('randCard').addEventListener('click', handleRandCardClick);
+document.getElementById('randImg').style.display = 'none';
 
 // ====== COUNTDOWN ======
 let prevSummerDays = null;
@@ -566,95 +647,126 @@ function animateCountPop(el) {
   el.classList.add('pop');
 }
 
-// Summer
+// ====== ACADEMIC YEAR MILESTONES ======
+function getAcademicMilestones() {
+  const now = new Date();
+  const currentYear = now.getFullYear();
+  const currentMonth = now.getMonth(); // 0 = Jan, 4 = May, 8 = Sept
+  
+  let schoolYearStartYear, schoolYearEndYear;
+  if (currentMonth >= 8) { // Tháng 9 đến tháng 12
+    schoolYearStartYear = currentYear;
+    schoolYearEndYear = currentYear + 1;
+  } else { // Tháng 1 đến tháng 8
+    schoolYearStartYear = currentYear - 1;
+    schoolYearEndYear = currentYear;
+  }
+  
+  const yearStart = new Date(`${schoolYearStartYear}-09-05T07:15:00`);
+  const summerStart = new Date(`${schoolYearEndYear}-05-28T12:00:00`);
+  const summerEnd = new Date(`${schoolYearEndYear}-05-27T09:00:00`);
+  const schoolStart = new Date(`${schoolYearEndYear}-09-05T07:15:00`);
+  
+  return { now, yearStart, summerStart, summerEnd, schoolStart, schoolYearStartYear, schoolYearEndYear };
+}
+
+// Summer Countdown
 function updateSummer(){
-  const now=new Date(),summerStart=new Date('2026-05-28T12:00:00'),yearStart=new Date('2025-09-06T00:00:00');
+  const { now, yearStart, summerStart, schoolYearStartYear } = getAcademicMilestones();
   const summerStartEl = document.getElementById('summerStart');
-  if (summerStartEl) summerStartEl.textContent='06/09/2025';
+  if (summerStartEl) summerStartEl.textContent = `05/09/${schoolYearStartYear}`;
   const summerEndEl = document.getElementById('summerEnd');
-  if (summerEndEl) summerEndEl.textContent='28/5☀️';
-  const diff=summerStart-now;
-  if(diff<=0){
-    const sd=document.getElementById('summerDays');
-    if (sd) { sd.textContent='🎉'; sd.dataset.ended='true'; }
+  if (summerEndEl) summerEndEl.textContent = '28/05 ☀️';
+
+  const diff = summerStart - now;
+  if(diff <= 0){
+    const sd = document.getElementById('summerDays');
+    if (sd) { sd.textContent = '🎉'; sd.dataset.ended = 'true'; }
     const sub = document.getElementById('summerSub');
-    if (sub) sub.textContent='ĐÃ NGHỈ HÈ RỒI!!!';
+    if (sub) sub.textContent = 'ĐÃ NGHỈ HÈ RỒI!!! 🌴';
     const sbar = document.getElementById('summerBar');
-    if (sbar) sbar.style.width='100%';
+    if (sbar) sbar.style.width = '100%';
     const spct = document.getElementById('summerPct');
-    if (spct) spct.textContent='100% — Hè đây rồi!!! 🔥';
+    if (spct) spct.textContent = '100% — Hè rực rỡ đây rồi!!! 🔥';
     return;
   }
-  const pct=Math.max(0,Math.min(100,((now-yearStart)/(summerStart-yearStart))*100));
-  const d=Math.floor(diff/86400000),h=Math.floor((diff%86400000)/3600000),m=Math.floor((diff%3600000)/60000),s=Math.floor((diff%60000)/1000);
+  const pct = Math.max(0, Math.min(100, ((now - yearStart) / (summerStart - yearStart)) * 100));
+  const d = Math.floor(diff / 86400000);
+  const h = Math.floor((diff % 86400000) / 3600000);
+  const m = Math.floor((diff % 3600000) / 60000);
+  const s = Math.floor((diff % 60000) / 1000);
+
   const el = document.getElementById('summerDays');
   if (el) {
-    const subText = d>=7 ? `${Math.floor(d/7)} tuần` : '';
-    el.innerHTML = subText ? `${d} <span class="cd-count-sub">ngày ( ${subText} )</span>` : `${d} <span class="cd-count-sub">ngày</span>`;
+    const subText = d >= 7 ? `${Math.floor(d / 7)} tuần` : '';
+    el.innerHTML = subText ? `${d} <span class="cd-count-sub">ngày (${subText})</span>` : `${d} <span class="cd-count-sub">ngày</span>`;
     if (prevSummerDays !== null && prevSummerDays !== d) animateCountPop(el);
   }
   prevSummerDays = d;
   const subEl = document.getElementById('summerSub');
   if (subEl) {
-    subEl.innerHTML = `ngày ${buildDigitSpan(h, prevSummerH)}h ${buildDigitSpan(m, prevSummerM)}p ${buildDigitSpan(s, prevSummerS)}s nữa thôi! 🌴`;
+    subEl.innerHTML = `còn ${buildDigitSpan(h, prevSummerH)}h ${buildDigitSpan(m, prevSummerM)}p ${buildDigitSpan(s, prevSummerS)}s nữa thôi! 🌴`;
   }
   prevSummerH = h; prevSummerM = m; prevSummerS = s;
   const summerBar = document.getElementById('summerBar');
   if (summerBar) {
     summerBar.classList.remove('loading');
-    summerBar.style.width=pct.toFixed(1)+'%';
+    summerBar.style.width = pct.toFixed(1) + '%';
   }
   const summerPct = document.getElementById('summerPct');
-  if (summerPct) summerPct.textContent=pct.toFixed(1)+'% năm học đã qua';
+  if (summerPct) summerPct.textContent = pct.toFixed(1) + '% năm học đã qua';
 }
 
 updateSummer();
 document.getElementById('summerBar')?.classList.remove('loading');
-setInterval(updateSummer,1000);
+setInterval(updateSummer, 1000);
 
-// Back to School
+// Back to School Countdown
 function updateBackToSchool(){
-  const now=new Date(), schoolStart=new Date('2026-09-05T07:15:00');
-  const diff=schoolStart-now;
-  if(diff<=0){
-    const sde=document.getElementById('schoolDays');
-    if (sde) { sde.textContent='🎒'; sde.dataset.ended='true'; }
+  const { now, summerEnd, schoolStart } = getAcademicMilestones();
+  const diff = schoolStart - now;
+  if(diff <= 0){
+    const sde = document.getElementById('schoolDays');
+    if (sde) { sde.textContent = '🎒'; sde.dataset.ended = 'true'; }
     const sub = document.getElementById('schoolSub');
-    if (sub) sub.textContent='ĐÃ ĐI HỌC RỒI!!! 📖';
+    if (sub) sub.textContent = 'ĐÃ ĐI HỌC RỒI!!! 📖';
     const sbar = document.getElementById('schoolBar');
-    if (sbar) sbar.style.width='100%';
+    if (sbar) sbar.style.width = '100%';
     const spct = document.getElementById('schoolPct');
-    if (spct) spct.textContent='100% — Hết hè rồi!!! 📚';
+    if (spct) spct.textContent = '100% — Chúc mừng năm học mới! 📚';
     return;
   }
-  const summerEnd=new Date('2026-05-27T09:00:00');
-  const totalHoliday=schoolStart-summerEnd;
-  const pct=totalHoliday>0?Math.min(100,Math.max(0,((now-summerEnd)/totalHoliday)*100)):0;
-  const d=Math.floor(diff/86400000),h=Math.floor((diff%86400000)/3600000),m=Math.floor((diff%3600000)/60000),s=Math.floor((diff%60000)/1000);
+  const totalHoliday = schoolStart - summerEnd;
+  const pct = totalHoliday > 0 ? Math.min(100, Math.max(0, ((now - summerEnd) / totalHoliday) * 100)) : 0;
+  const d = Math.floor(diff / 86400000);
+  const h = Math.floor((diff % 86400000) / 3600000);
+  const m = Math.floor((diff % 3600000) / 60000);
+  const s = Math.floor((diff % 60000) / 1000);
+
   const el = document.getElementById('schoolDays');
   if (el) {
-    const subText = d>=7 ? `${Math.floor(d/7)} tuần` : '';
-    el.innerHTML = subText ? `${d} <span class="cd-count-sub">ngày ( ${subText} )</span>` : `${d} <span class="cd-count-sub">ngày</span>`;
+    const subText = d >= 7 ? `${Math.floor(d / 7)} tuần` : '';
+    el.innerHTML = subText ? `${d} <span class="cd-count-sub">ngày (${subText})</span>` : `${d} <span class="cd-count-sub">ngày</span>`;
     if (prevSchoolDays !== null && prevSchoolDays !== d) animateCountPop(el);
   }
   prevSchoolDays = d;
   const subEl = document.getElementById('schoolSub');
   if (subEl) {
-    subEl.innerHTML = `ngày ${buildDigitSpan(h, prevSchoolH)}h ${buildDigitSpan(m, prevSchoolM)}p ${buildDigitSpan(s, prevSchoolS)}s nữa thôi! 📖`;
+    subEl.innerHTML = `còn ${buildDigitSpan(h, prevSchoolH)}h ${buildDigitSpan(m, prevSchoolM)}p ${buildDigitSpan(s, prevSchoolS)}s nữa thôi! 📖`;
   }
   prevSchoolH = h; prevSchoolM = m; prevSchoolS = s;
   const schoolBar = document.getElementById('schoolBar');
   if (schoolBar) {
     schoolBar.classList.remove('loading');
-    schoolBar.style.width=pct.toFixed(1)+'%';
+    schoolBar.style.width = pct.toFixed(1) + '%';
   }
   const schoolPct = document.getElementById('schoolPct');
-  if (schoolPct) schoolPct.textContent=pct.toFixed(1)+'% kỳ nghỉ hè đã qua';
+  if (schoolPct) schoolPct.textContent = pct.toFixed(1) + '% kỳ nghỉ hè đã qua';
 }
 
 updateBackToSchool();
 document.getElementById('schoolBar')?.classList.remove('loading');
-setInterval(updateBackToSchool,1000);
+setInterval(updateBackToSchool, 1000);
 
 
 
@@ -804,28 +916,45 @@ if (testerAvatar) {
 (function(){
   const bar = document.getElementById('scrollProgress');
   if(!bar) return;
-  const onScroll = debounce(() => {
+  let ticking = false;
+  function updateProgress() {
     const scrollTop = window.scrollY;
     const docHeight = document.documentElement.scrollHeight - window.innerHeight;
     const pct = docHeight > 0 ? Math.min(100, (scrollTop / docHeight) * 100) : 0;
     bar.style.width = pct + '%';
-  }, 30);
-  window.addEventListener('scroll', onScroll, { passive: true });
-  onScroll();
+    ticking = false;
+  }
+  window.addEventListener('scroll', () => {
+    if (!ticking) {
+      requestAnimationFrame(updateProgress);
+      ticking = true;
+    }
+  }, { passive: true });
+  updateProgress();
 })();
 
-// ====== PARTICLE NETWORK CANVAS ======
+// ====== UNIFIED COSMIC CANVAS (Stars + Particle Network - Tối ưu hiệu năng) ======
 (function(){
   const canvas = document.getElementById('particleCanvas');
   if(!canvas) return;
+
+  // Tự động tắt trên điện thoại hoặc máy cấu hình yếu để tiết kiệm pin và chống giật lag
+  const isLowEnd = window.innerWidth < 768 || (navigator.hardwareConcurrency && navigator.hardwareConcurrency < 4);
+  if (isLowEnd) {
+    canvas.style.display = 'none';
+    return;
+  }
+
   const ctx = canvas.getContext('2d');
   let particles = [];
+  let stars = [];
   let mouseX = -1000, mouseY = -1000;
   let animId = null;
-  const isMobile = window.innerWidth < 768;
-  const PARTICLE_COUNT = isMobile ? 18 : 45;
-  const CONNECT_DIST = 130;
-  const MOUSE_CONNECT_DIST = 160;
+  const PARTICLE_COUNT = 20;
+  const STAR_COUNT = 35;
+  const CONNECT_DIST = 95;
+  const MOUSE_CONNECT_DIST = 130;
+  const STAR_COLORS = ['#00f5d4','#8b5cf6','#f43f8e','#f59e0b','#ffffff'];
   let dpr = Math.min(window.devicePixelRatio || 1, 2);
   let displayW = window.innerWidth;
   let displayH = window.innerHeight;
@@ -840,6 +969,7 @@ if (testerAvatar) {
     canvas.style.height = displayH + 'px';
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     initParticles();
+    initStars();
   }
   const debouncedResize = debounce(resize, 200);
   window.addEventListener('resize', debouncedResize, { passive: true });
@@ -847,15 +977,46 @@ if (testerAvatar) {
   function getW() { return displayW; }
   function getH() { return displayH; }
 
+  class Star {
+    constructor() { this.reset(); }
+    reset() {
+      this.x = Math.random() * getW();
+      this.y = Math.random() * getH();
+      this.r = Math.random() * 1.2 + 0.3;
+      this.a = Math.random();
+      this.speed = (0.2 + Math.random() * 0.4) * (Math.random() < 0.5 ? -1 : 1);
+      this.c = STAR_COLORS[Math.floor(Math.random() * STAR_COLORS.length)];
+    }
+    update(dt) {
+      this.a += this.speed * dt;
+      if (this.a <= 0.08) { this.a = 0.08; this.speed = Math.abs(this.speed); }
+      else if (this.a >= 0.95) { this.a = 0.95; this.speed = -Math.abs(this.speed); }
+    }
+    draw() {
+      ctx.beginPath();
+      ctx.arc(this.x, this.y, this.r, 0, Math.PI * 2);
+      ctx.fillStyle = this.c;
+      ctx.globalAlpha = this.a * 0.7;
+      ctx.fill();
+    }
+  }
+
+  function initStars() {
+    stars = [];
+    for(let i = 0; i < STAR_COUNT; i++) {
+      stars.push(new Star());
+    }
+  }
+
   class Particle {
     constructor() { this.reset(); }
     reset() {
       this.x = Math.random() * getW();
       this.y = Math.random() * getH();
-      this.vx = (Math.random() - 0.5) * 0.6;
-      this.vy = (Math.random() - 0.5) * 0.6;
-      this.radius = 1.2 + Math.random() * 1.8;
-      this.alpha = 0.3 + Math.random() * 0.5;
+      this.vx = (Math.random() - 0.5) * 0.55;
+      this.vy = (Math.random() - 0.5) * 0.55;
+      this.radius = 1.1 + Math.random() * 1.6;
+      this.alpha = 0.3 + Math.random() * 0.45;
     }
     update() {
       this.x += this.vx;
@@ -890,7 +1051,7 @@ if (testerAvatar) {
           ctx.beginPath();
           ctx.moveTo(particles[i].x, particles[i].y);
           ctx.lineTo(particles[j].x, particles[j].y);
-          ctx.strokeStyle = 'rgba(0, 229, 255, ' + (1 - dist / CONNECT_DIST) * 0.2 + ')';
+          ctx.strokeStyle = 'rgba(0, 229, 255, ' + (1 - dist / CONNECT_DIST) * 0.18 + ')';
           ctx.lineWidth = 0.6;
           ctx.stroke();
         }
@@ -899,6 +1060,7 @@ if (testerAvatar) {
   }
 
   function drawMouseConnection() {
+    if (mouseX < 0 || mouseY < 0) return;
     for(let i = 0; i < particles.length; i++) {
       const dx = particles[i].x - mouseX;
       const dy = particles[i].y - mouseY;
@@ -915,9 +1077,26 @@ if (testerAvatar) {
   }
 
   let isPaused = false;
-  function animate() {
-    if (isPaused) { animId = requestAnimationFrame(animate); return; }
-    ctx.clearRect(0, 0, canvas.width, canvas.height);
+  let isCanvasInView = true;
+  if ('IntersectionObserver' in window) {
+    new IntersectionObserver(entries => {
+      entries.forEach(e => { isCanvasInView = e.isIntersecting; });
+    }, { threshold: 0.05 }).observe(canvas);
+  }
+
+  let lastTime = performance.now();
+  function animate(now) {
+    if (isPaused || !isCanvasInView || document.body.classList.contains('lite-mode')) {
+      animId = requestAnimationFrame(animate);
+      return;
+    }
+    const dt = Math.min((now - lastTime) / 1000, 0.1);
+    lastTime = now;
+
+    ctx.clearRect(0, 0, displayW, displayH);
+    ctx.globalAlpha = 1;
+    stars.forEach(s => { s.update(dt); s.draw(); });
+    ctx.globalAlpha = 1;
     particles.forEach(p => { p.update(); p.draw(); });
     drawConnections();
     drawMouseConnection();
@@ -926,6 +1105,7 @@ if (testerAvatar) {
 
   document.addEventListener('visibilitychange', () => {
     isPaused = document.hidden;
+    if (!isPaused) lastTime = performance.now();
   });
 
   document.addEventListener('mousemove', (e) => { mouseX = e.clientX; mouseY = e.clientY; }, { passive: true });
@@ -934,12 +1114,12 @@ if (testerAvatar) {
   document.addEventListener('touchend', () => { mouseX = -1000; mouseY = -1000; }, { passive: true });
 
   resize();
-  animate();
+  animId = requestAnimationFrame(animate);
 })();
 
-// ====== 3D TILT (desktop only) ======
+// ====== 3D TILT (desktop only - bỏ qua trên máy yếu để mượt) ======
 (function(){
-  if ('ontouchstart' in window) return;
+  if ('ontouchstart' in window || (navigator.hardwareConcurrency && navigator.hardwareConcurrency < 4)) return;
   const cards = document.querySelectorAll('.member-card');
   if (!cards.length) return;
   cards.forEach(card => {
@@ -996,15 +1176,20 @@ if (testerAvatar) {
   });
 })();
 
-// ====== CURSOR GLOW ======
+// ====== CURSOR GLOW (GPU Transform Throttled) ======
 (function(){
   const glow = document.getElementById('cursorGlow');
-  if (!glow) return;
+  if (!glow || 'ontouchstart' in window) return;
   let timeout;
+  let rafId = null;
   document.addEventListener('mousemove', (e) => {
-    glow.style.left = e.clientX + 'px';
-    glow.style.top = e.clientY + 'px';
-    glow.classList.add('visible');
+    if (document.body.classList.contains('lite-mode')) return;
+    if (rafId) return;
+    rafId = requestAnimationFrame(() => {
+      glow.style.transform = 'translate3d(' + e.clientX + 'px, ' + e.clientY + 'px, 0) translate(-50%, -50%)';
+      glow.classList.add('visible');
+      rafId = null;
+    });
     clearTimeout(timeout);
     timeout = setTimeout(() => glow.classList.remove('visible'), 2000);
   }, { passive: true });
@@ -1088,3 +1273,595 @@ if (testerAvatar) {
     console.warn('Realtime presence error:', err);
   }
 })();
+
+// ============================================================
+// 1. SOUND & MUSIC ENGINE (Web Audio API Synthesizer - 0 Dependency)
+// ============================================================
+const SoundEngine = (function() {
+  let ctx = null;
+  let isMusicPlaying = false;
+  let musicTimer = null;
+  let step = 0;
+
+  function getCtx() {
+    if (!ctx) {
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (AudioCtx) ctx = new AudioCtx();
+    }
+    if (ctx && ctx.state === 'suspended') {
+      ctx.resume().catch(() => {});
+    }
+    return ctx;
+  }
+
+  // Soft sound effects
+  function playTone(freq, type = 'sine', duration = 0.15, gainVal = 0.12) {
+    try {
+      const c = getCtx();
+      if (!c) return;
+      const osc = c.createOscillator();
+      const gain = c.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, c.currentTime);
+      gain.gain.setValueAtTime(gainVal, c.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.0001, c.currentTime + duration);
+      osc.connect(gain);
+      gain.connect(c.destination);
+      osc.start();
+      osc.stop(c.currentTime + duration);
+    } catch (e) {}
+  }
+
+  function playPop() {
+    playTone(420, 'sine', 0.08, 0.08);
+  }
+
+  function playDing() {
+    playTone(880, 'sine', 0.35, 0.1);
+    setTimeout(() => playTone(1320, 'sine', 0.45, 0.08), 80);
+  }
+
+  function playSparkle() {
+    [523.25, 659.25, 783.99, 1046.50].forEach((freq, i) => {
+      setTimeout(() => playTone(freq, 'triangle', 0.28, 0.07), i * 70);
+    });
+  }
+
+  // Lofi Background Chords: Cmaj7 -> Am7 -> Fmaj7 -> G7
+  const chords = [
+    [261.63, 329.63, 392.00, 493.88], // Cmaj7
+    [220.00, 261.63, 329.63, 392.00], // Am7
+    [174.61, 220.00, 261.63, 329.63], // Fmaj7
+    [196.00, 246.94, 293.66, 349.23]  // G7
+  ];
+
+  function playChordNote(freq, delay, dur) {
+    try {
+      const c = getCtx();
+      if (!c || !isMusicPlaying) return;
+      setTimeout(() => {
+        if (!isMusicPlaying) return;
+        const osc = c.createOscillator();
+        const gain = c.createGain();
+        const filter = c.createBiquadFilter();
+        
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(freq, c.currentTime);
+        filter.type = 'lowpass';
+        filter.frequency.setValueAtTime(800, c.currentTime);
+
+        gain.gain.setValueAtTime(0.001, c.currentTime);
+        gain.gain.linearRampToValueAtTime(0.045, c.currentTime + 0.4);
+        gain.gain.exponentialRampToValueAtTime(0.0001, c.currentTime + dur);
+
+        osc.connect(filter);
+        filter.connect(gain);
+        gain.connect(c.destination);
+
+        osc.start();
+        osc.stop(c.currentTime + dur);
+      }, delay);
+    } catch (e) {}
+  }
+
+  function nextMusicStep() {
+    if (!isMusicPlaying) return;
+    const chord = chords[step % chords.length];
+    chord.forEach((freq, i) => {
+      playChordNote(freq, i * 140, 3.2);
+    });
+    step++;
+    musicTimer = setTimeout(nextMusicStep, 2600);
+  }
+
+  function toggleMusic() {
+    const ctrl = document.getElementById('audioController');
+    getCtx();
+    isMusicPlaying = !isMusicPlaying;
+    if (ctrl) ctrl.classList.toggle('playing', isMusicPlaying);
+    if (isMusicPlaying) {
+      nextMusicStep();
+    } else {
+      clearTimeout(musicTimer);
+    }
+    return isMusicPlaying;
+  }
+
+  return { playPop, playDing, playSparkle, toggleMusic };
+})();
+
+// Attach Audio Toggle
+document.addEventListener('click', (e) => {
+  if (e.target.closest('#audioToggleBtn')) {
+    SoundEngine.toggleMusic();
+  }
+});
+
+// Attach subtle sound to buttons
+document.addEventListener('click', (e) => {
+  if (e.target.closest('button, .filter-pill, .poll-opt-btn, .gb-emoji-btn')) {
+    SoundEngine.playPop();
+  }
+}, { passive: true });
+
+
+// ============================================================
+
+// ============================================================
+// 3. CLASS SUPERLATIVES & POLLS ("Bình Chọn A1")
+// ============================================================
+(function initPollsSystem() {
+  const pollsGrid = document.getElementById('pollsGrid');
+  if (!pollsGrid) return;
+
+  const defaultPolls = [
+    {
+      id: 'cai_hai',
+      title: '🎭 Cây hài số 1 lớp A1',
+      options: [
+        { id: 'nam_khanh', name: 'Lại Vũ Nam Khánh', votes: 18 },
+        { id: 'phuc_hung', name: 'Nguyễn Đình Phúc Hưng', votes: 14 },
+        { id: 'tung_bach', name: 'Nguyễn Tùng Bách', votes: 9 },
+        { id: 'lam_tue', name: 'Bùi Lâm Tuệ', votes: 11 }
+      ]
+    },
+    {
+      id: 'hoc_ba',
+      title: '🧠 Học bá toàn năng',
+      options: [
+        { id: 'thuy_chi', name: 'Nguyễn Thùy Chi', votes: 22 },
+        { id: 'gia_linh_ngo', name: 'Ngô Gia Linh', votes: 16 },
+        { id: 'gia_linh_tran', name: 'Trần Gia Linh', votes: 19 },
+        { id: 'thanh_binh', name: 'Dương Thanh Bình', votes: 12 }
+      ]
+    },
+    {
+      id: 'the_thao',
+      title: '⚡ Chiến thần thể thao',
+      options: [
+        { id: 'minh_khang_le', name: 'Lê Minh Khang', votes: 20 },
+        { id: 'minh_khang_nguyen', name: 'Nguyễn Minh Khang', votes: 15 },
+        { id: 'minh_quan', name: 'Trần Minh Quân', votes: 17 },
+        { id: 'xuan_phuc', name: 'Vũ Xuân Phúc', votes: 10 }
+      ]
+    },
+    {
+      id: 'sleep_master',
+      title: '😴 Thánh ngủ gật đỉnh cao',
+      options: [
+        { id: 'thuy_an', name: 'Phạm Thúy An', votes: 26 },
+        { id: 'bao_minh', name: 'Lê Duy Bảo Minh', votes: 13 },
+        { id: 'nguyen_khoi', name: 'Đỗ Khắc Nguyên Khôi', votes: 8 },
+        { id: 'cam_tu', name: 'Hoàng Cẩm Tú', votes: 10 }
+      ]
+    }
+  ];
+
+  // Load from localStorage or default
+  function getPollsState() {
+    try {
+      const local = localStorage.getItem('a1_polls_data');
+      if (local) return JSON.parse(local);
+    } catch(e) {}
+    return defaultPolls;
+  }
+
+  function savePollsState(data) {
+    try {
+      localStorage.setItem('a1_polls_data', JSON.stringify(data));
+    } catch(e) {}
+  }
+
+  let currentPolls = getPollsState();
+
+  function renderPolls() {
+    pollsGrid.innerHTML = '';
+    currentPolls.forEach(poll => {
+      const totalVotes = poll.options.reduce((sum, o) => sum + o.votes, 0) || 1;
+      const userVoted = localStorage.getItem('a1_voted_' + poll.id);
+
+      const card = document.createElement('div');
+      card.className = 'poll-card';
+
+      const optionsHtml = poll.options.map(opt => {
+        const pct = Math.round((opt.votes / totalVotes) * 100);
+        const isSelected = userVoted === opt.id;
+        return `
+          <button type="button" class="poll-opt-btn ${isSelected ? 'user-voted' : ''}" data-poll="${poll.id}" data-opt="${opt.id}" ${userVoted ? 'disabled' : ''}>
+            <div class="poll-bar-fill" style="width: ${pct}%"></div>
+            <div class="poll-opt-content">
+              <span class="poll-candidate-name">${isSelected ? '✅ ' : ''}${opt.name}</span>
+              <span class="poll-candidate-pct">${pct}% (${opt.votes})</span>
+            </div>
+          </button>
+        `;
+      }).join('');
+
+      card.innerHTML = `
+        <div class="poll-title">
+          <span>${poll.title}</span>
+          ${userVoted ? '<span class="poll-voted-badge" style="font-size:12px;color:#00f5d4;font-weight:700;">Đã bình chọn ✅</span>' : ''}
+        </div>
+        <div class="poll-options">${optionsHtml}</div>
+      `;
+
+      pollsGrid.appendChild(card);
+    });
+  }
+
+  renderPolls();
+
+  // Handle voting
+  pollsGrid.addEventListener('click', (e) => {
+    const btn = e.target.closest('.poll-opt-btn');
+    if (!btn || btn.disabled) return;
+
+    const pollId = btn.dataset.poll;
+    const optId = btn.dataset.opt;
+    if (localStorage.getItem('a1_voted_' + pollId)) return;
+
+    // Update local state
+    const poll = currentPolls.find(p => p.id === pollId);
+    if (!poll) return;
+    const opt = poll.options.find(o => o.id === optId);
+    if (!opt) return;
+
+    opt.votes++;
+    localStorage.setItem('a1_voted_' + pollId, optId);
+    savePollsState(currentPolls);
+
+    // Sync to Firebase if available
+    try {
+      if (typeof firebase !== 'undefined' && firebase.database) {
+        firebase.database().ref(`polls/${pollId}/${optId}`).transaction(curr => (curr || 0) + 1);
+      }
+    } catch(err) {}
+
+    SoundEngine.playDing();
+    if (typeof spawnConfetti === 'function') spawnConfetti(35);
+    renderPolls();
+  });
+
+  // Realtime Firebase sync listener
+  try {
+    if (typeof firebase !== 'undefined' && firebase.database) {
+      firebase.database().ref('polls').on('value', (snap) => {
+        const val = snap.val();
+        if (val) {
+          currentPolls.forEach(poll => {
+            if (val[poll.id]) {
+              poll.options.forEach(opt => {
+                if (typeof val[poll.id][opt.id] === 'number') {
+                  opt.votes = Math.max(opt.votes, val[poll.id][opt.id]);
+                }
+              });
+            }
+          });
+          savePollsState(currentPolls);
+          renderPolls();
+        }
+      });
+    }
+  } catch(e) {}
+})();
+
+// ============================================================
+// 4. REALTIME GUESTBOOK ENGINE ("Lưu Bút Thanh Xuân 💌")
+// ============================================================
+(function initGuestbook() {
+  const wall = document.getElementById('guestbookWall');
+  const select = document.getElementById('gbSenderSelect');
+  const customInput = document.getElementById('gbCustomName');
+  const msgInput = document.getElementById('gbMessageInput');
+  const submitBtn = document.getElementById('gbSubmitBtn');
+  const avatarImg = document.getElementById('gbAvatarPreview');
+  const avatarBadge = document.getElementById('gbAvatarBadge');
+  const emojisWrap = document.getElementById('gbQuickEmojis');
+
+  if (!wall || !select || !msgInput || !submitBtn) return;
+
+  // Pre-seed default messages
+  const defaultMessages = [
+    {
+      id: 'msg_1',
+      author: 'Phạm Thúy An',
+      avatar: 'assets/PhamThuyAn.jpg',
+      text: 'Chúc đại gia đình A1 chúng mình luôn đoàn kết, học thật giỏi và giữ mãi những nụ cười đẹp nhất của tuổi học trò nhé! Mãi yêu A1 💖✨',
+      time: 'Vừa xong',
+      likes: 12
+    },
+    {
+      id: 'msg_2',
+      author: 'Lại Vũ Nam Khánh',
+      avatar: 'assets/LaiVuNamKhanh.jpg',
+      text: 'Mong cả lớp thi cử đỗ đạt hết, sau này 10 năm họp lớp ai cũng thành đạt và nhớ về những ngày tháng quậy banh nóc cùng nhau nhé haha! 💻🚀',
+      time: '1 giờ trước',
+      likes: 9
+    },
+    {
+      id: 'msg_3',
+      author: 'Nguyễn Thùy Linh (GVCN)',
+      avatar: 'assets/Teacher.jpg',
+      text: 'Cô chúc tập thể A1 luôn chăm ngoan, đoàn kết và cùng nhau tạo nên những năm tháng thanh xuân rực rỡ nhất dưới mái trường CVA! 🎓💐',
+      time: 'Hôm nay',
+      likes: 24
+    },
+    {
+      id: 'msg_4',
+      author: 'Trần Gia Linh (Lớp Trưởng)',
+      avatar: 'assets/TranGiaLinh.jpg',
+      text: 'Lớp trưởng chúc 7A1 năm nào cũng giật giải Nhất phong trào, thể thao và học tập nha! Mãi là số 1! 🌟💪',
+      time: 'Hôm qua',
+      likes: 15
+    }
+  ];
+
+  function getLocalMessages() {
+    try {
+      const data = localStorage.getItem('a1_guestbook_msgs');
+      if (data) return JSON.parse(data);
+    } catch(e) {}
+    return defaultMessages;
+  }
+
+  function saveLocalMessages(msgs) {
+    try {
+      localStorage.setItem('a1_guestbook_msgs', JSON.stringify(msgs));
+    } catch(e) {}
+  }
+
+  let messages = getLocalMessages();
+
+  // Populate sender dropdown from members
+  function populateDropdown() {
+    window.populateGuestbookDropdown = populateDropdown;
+    const defaultOpt = select.firstElementChild;
+    const guestOpt = select.lastElementChild;
+    select.innerHTML = '';
+    select.appendChild(defaultOpt);
+
+    members.forEach(m => {
+      const opt = document.createElement('option');
+      opt.value = m.name;
+      opt.textContent = m.name + (m.nick && m.nick !== '...' ? ` (${m.nick})` : '');
+      opt.dataset.img = getImgUrl(m.img);
+      select.appendChild(opt);
+    });
+
+    select.appendChild(guestOpt);
+  }
+  populateDropdown();
+
+  // On dropdown change
+  select.addEventListener('change', () => {
+    const val = select.value;
+    if (val === 'guest') {
+      if (customInput) customInput.style.display = 'block';
+      if (avatarImg) avatarImg.src = 'assets/Logolop.jpeg';
+      if (avatarBadge) avatarBadge.textContent = 'Khách';
+    } else {
+      if (customInput) customInput.style.display = 'none';
+      const selectedOpt = select.options[select.selectedIndex];
+      const imgSrc = selectedOpt?.dataset?.img || 'assets/Logolop.jpeg';
+      if (avatarImg) avatarImg.src = imgSrc;
+      if (avatarBadge) avatarBadge.textContent = 'A1';
+    }
+  });
+
+  // Quick emojis
+  if (emojisWrap) {
+    emojisWrap.addEventListener('click', (e) => {
+      const btn = e.target.closest('.gb-emoji-btn');
+      if (!btn) return;
+      msgInput.value += ' ' + btn.dataset.emoji + ' ';
+      msgInput.focus();
+    });
+  }
+
+  // Render wall
+  function renderWall() {
+    wall.innerHTML = '';
+    messages.forEach(msg => {
+      const card = document.createElement('div');
+      card.className = 'gb-card reveal';
+      const isLiked = localStorage.getItem('a1_gb_liked_' + msg.id);
+
+      card.innerHTML = `
+        <div>
+          <div class="gb-card-top">
+            <img src="${msg.avatar || 'assets/Logolop.jpeg'}" onerror="this.src='assets/Logolop.jpeg'" alt="${msg.author}" class="gb-card-avatar">
+            <div>
+              <div class="gb-card-author">${msg.author}</div>
+              <div class="gb-card-time">${msg.time}</div>
+            </div>
+          </div>
+          <div class="gb-card-text" style="margin-top:12px;">${msg.text}</div>
+        </div>
+        <div class="gb-card-bottom">
+          <button type="button" class="gb-like-btn ${isLiked ? 'liked' : ''}" data-id="${msg.id}">
+            <span>${isLiked ? '❤️' : '🤍'}</span>
+            <span class="like-count">${msg.likes || 0}</span>
+          </button>
+        </div>
+      `;
+      wall.appendChild(card);
+    });
+    if (typeof observeReveals === 'function') observeReveals();
+  }
+  renderWall();
+
+  // Handle Likes
+  wall.addEventListener('click', (e) => {
+    const btn = e.target.closest('.gb-like-btn');
+    if (!btn) return;
+    const msgId = btn.dataset.id;
+    const msg = messages.find(m => m.id === msgId);
+    if (!msg) return;
+
+    const likedKey = 'a1_gb_liked_' + msgId;
+    const isLiked = localStorage.getItem(likedKey);
+
+    if (isLiked) {
+      msg.likes = Math.max(0, (msg.likes || 1) - 1);
+      localStorage.removeItem(likedKey);
+    } else {
+      msg.likes = (msg.likes || 0) + 1;
+      localStorage.setItem(likedKey, 'true');
+      SoundEngine.playDing();
+    }
+
+    saveLocalMessages(messages);
+    renderWall();
+
+    // Sync like to Firebase
+    try {
+      if (typeof firebase !== 'undefined' && firebase.database) {
+        firebase.database().ref(`guestbook/${msgId}/likes`).transaction(curr => Math.max(0, (curr || 0) + (isLiked ? -1 : 1)));
+      }
+    } catch(err) {}
+  });
+
+  // Handle Submit
+  submitBtn.addEventListener('click', () => {
+    const val = select.value;
+    const custom = customInput?.value?.trim() || '';
+    const text = msgInput.value.trim();
+
+    if (!val && !custom) {
+      alert('Vui lòng chọn tên của bạn trong lớp hoặc nhập tên khách!');
+      select.focus();
+      return;
+    }
+    if (!text) {
+      alert('Vui lòng nhập nội dung lưu bút!');
+      msgInput.focus();
+      return;
+    }
+
+    let author = val;
+    let avatar = 'assets/Logolop.jpeg';
+    if (val === 'guest') {
+      author = custom || 'Khách ghé thăm ✨';
+    } else {
+      const selectedOpt = select.options[select.selectedIndex];
+      avatar = selectedOpt?.dataset?.img || 'assets/Logolop.jpeg';
+    }
+
+    const newMsg = {
+      id: 'msg_' + Date.now(),
+      author: author,
+      avatar: avatar,
+      text: text,
+      time: 'Vừa xong',
+      likes: 1,
+      timestamp: Date.now()
+    };
+
+    messages.unshift(newMsg);
+    saveLocalMessages(messages);
+    renderWall();
+
+    // Reset input
+    msgInput.value = '';
+    SoundEngine.playSparkle();
+    if (typeof spawnConfetti === 'function') spawnConfetti(50);
+
+    // Sync to Firebase
+    try {
+      if (typeof firebase !== 'undefined' && firebase.database) {
+        firebase.database().ref('guestbook/' + newMsg.id).set(newMsg);
+      }
+    } catch(err) {}
+  });
+
+  // Listen for realtime Firebase messages
+  try {
+    if (typeof firebase !== 'undefined' && firebase.database) {
+      firebase.database().ref('guestbook').limitToLast(20).on('child_added', (snap) => {
+        const val = snap.val();
+        if (val && val.id && !messages.some(m => m.id === val.id)) {
+          messages.unshift(val);
+          saveLocalMessages(messages);
+          renderWall();
+        }
+      });
+    }
+  } catch(err) {}
+})();
+
+// ====== MUTUAL PAUSE FOR FEATURED VIDEOS ======
+(function setupFeaturedVideos() {
+  const v1 = document.getElementById('featuredA1Video1');
+  const v2 = document.getElementById('featuredA1Video2');
+  if (v1 && v2) {
+    v1.addEventListener('play', () => { try { v2.pause(); } catch(e){} });
+    v2.addEventListener('play', () => { try { v1.pause(); } catch(e){} });
+  }
+})();
+
+// ====== LITE MODE / CHẾ ĐỘ SIÊU MƯỢT ======
+(function initLiteMode() {
+  const btn = document.getElementById('perfModeBtn');
+  const mBtn = document.getElementById('mobilePerfModeBtn');
+  
+  function applyMode(enable) {
+    document.body.classList.toggle('lite-mode', enable);
+    if (btn) {
+      btn.classList.toggle('active', enable);
+      btn.innerHTML = enable ? '⚡ Đang bật mượt' : '⚡ Siêu mượt';
+    }
+    if (mBtn) {
+      mBtn.classList.toggle('active', enable);
+      mBtn.innerHTML = enable ? '⚡ Đang bật chế độ mượt' : '⚡ Bật chế độ mượt (Giảm lag)';
+    }
+    try {
+      localStorage.setItem('a1_lite_mode', enable ? '1' : '0');
+    } catch(e){}
+    // Tạm dừng video preview nếu bật lite mode
+    if (enable) {
+      document.querySelectorAll('.memories-a1-preview-video').forEach(v => {
+        try { v.pause(); } catch(err){}
+      });
+    }
+  }
+
+  // Tự động kiểm tra cấu hình thiết bị: nếu yếu thì mặc định bật chế độ mượt
+  let saved = null;
+  try { saved = localStorage.getItem('a1_lite_mode'); } catch(e){}
+  
+  const shouldAutoLite = (navigator.hardwareConcurrency && navigator.hardwareConcurrency < 4) ||
+                         (navigator.deviceMemory && navigator.deviceMemory < 4);
+
+  if (saved === '1' || (saved === null && shouldAutoLite)) {
+    applyMode(true);
+  }
+
+  const toggle = () => {
+    const isNow = !document.body.classList.contains('lite-mode');
+    applyMode(isNow);
+  };
+
+  if (btn) btn.addEventListener('click', toggle);
+  if (mBtn) mBtn.addEventListener('click', toggle);
+})();
+

@@ -1,0 +1,69 @@
+// Service Worker for Kỷ Yếu A1 Digital Yearbook
+const CACHE_NAME = 'a1-yearbook-v1';
+
+const PRECACHE_URLS = [
+  './',
+  './index.html',
+  './main.html',
+  './main.css',
+  './main.js',
+  './gallery.css',
+  './gallery.js',
+  './manifest.webmanifest',
+  './data/members.json',
+  './data/timeline.json',
+  './data/memories.json',
+  './assets/Logolop.jpeg',
+  './assets/Lop.jpg'
+];
+
+// Install: precache core app shell
+self.addEventListener('install', (event) => {
+  event.waitUntil(
+    caches.open(CACHE_NAME).then((cache) => {
+      return cache.addAll(PRECACHE_URLS).catch((err) => {
+        console.warn('[SW] Precache partial error:', err);
+      });
+    }).then(() => self.skipWaiting())
+  );
+});
+
+// Activate: clean up older caches
+self.addEventListener('activate', (event) => {
+  event.waitUntil(
+    caches.keys().then((keys) => {
+      return Promise.all(
+        keys.filter((key) => key !== CACHE_NAME).map((key) => caches.delete(key))
+      );
+    }).then(() => self.clients.claim())
+  );
+});
+
+// Fetch: Stale-While-Revalidate for app assets, bypass for Cloudflare Turnstile & Firebase WebSockets
+self.addEventListener('fetch', (event) => {
+  const url = new URL(event.request.url);
+
+  // Bypass external APIs (Firebase RTDB, Turnstile)
+  if (url.hostname.includes('firebase') || url.hostname.includes('turnstile') || url.hostname.includes('challenges.cloudflare.com')) {
+    return;
+  }
+
+  // Only handle GET requests
+  if (event.request.method !== 'GET') return;
+
+  event.respondWith(
+    caches.match(event.request).then((cachedResponse) => {
+      const fetchPromise = fetch(event.request).then((networkResponse) => {
+        if (networkResponse && networkResponse.status === 200 && networkResponse.type === 'basic') {
+          const responseToCache = networkResponse.clone();
+          caches.open(CACHE_NAME).then((cache) => {
+            cache.put(event.request, responseToCache);
+          });
+        }
+        return networkResponse;
+      }).catch(() => cachedResponse);
+
+      return cachedResponse || fetchPromise;
+    })
+  );
+});

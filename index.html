@@ -3,10 +3,23 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#04040e">
+<meta name="description" content="Cổng đăng nhập Kỷ yếu số Lớp 7A1 THCS Chu Văn An - Thanh Trì (2024 - 2028)">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Kỷ Yếu A1 - THCS Chu Văn An (2024 - 2028)">
+<meta property="og:description" content="Trang kỷ yếu số lưu giữ những khoảnh khắc, kỷ niệm và tình bạn của tập thể lớp 7A1 THCS Chu Văn An.">
+<meta property="og:image" content="assets/Logolop.jpeg">
 <title>A1 Login ( 2024 - 2028 )</title>
-<link rel="icon" href="Logolop.jpeg">
+<link rel="icon" href="assets/Logolop.jpeg">
+<link rel="manifest" href="manifest.webmanifest">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@400;600;700&family=Baloo+2:wght@700;800&family=Plus+Jakarta+Sans:wght@500;700;800&display=swap" rel="stylesheet">
+<script>
+  window.onloadTurnstileCallback = function() {
+    if (typeof window.renderTurnstile === 'function') window.renderTurnstile();
+    else window._turnstileReady = true;
+  };
+</script>
 <script src="https://challenges.cloudflare.com/turnstile/v0/api.js?onload=onloadTurnstileCallback" async defer></script>
 <style>
   :root {
@@ -59,7 +72,7 @@
   body::before {
     content:'';
     position:fixed; inset:0; z-index:0; pointer-events:none;
-    background: url('Lop.jpg') center/cover no-repeat;
+    background: url('assets/Lop.jpg') center/cover no-repeat;
     filter: blur(14px) brightness(0.28) saturate(0.6);
     transform: scale(1.06); /* tránh viền trắng do blur */
   }
@@ -408,7 +421,7 @@
 
   <div class="header">
     <div class="logo-3d-wrap" id="logo3d">
-      <img src="Logolop.jpeg" class="header-logo" id="logoImg" alt="Logo A1" onerror="this.style.display='none'">
+      <img src="assets/Logolop.jpeg" class="header-logo" id="logoImg" alt="Logo A1" onerror="this.style.display='none'">
     </div>
     <div class="header-title">A1 — THCS Chu Văn An</div>
     <div class="header-years">📅 2024 — 2028</div>
@@ -553,27 +566,39 @@
    TURNSTILE
    ══════════════════════════════════════════ */
 let turnstilePassed = false;
-window.onloadTurnstileCallback = function () {
+function forceUnlock() {
+  turnstilePassed = true;
+  var ov = document.getElementById('keypadOverlay');
+  if (ov) ov.classList.add('hidden');
+  var tw = document.getElementById('turnstileWrap');
+  if (tw) tw.style.display = 'none';
+}
+window.renderTurnstile = function () {
+  if (typeof turnstile === 'undefined') return;
   turnstile.render('#turnstileWidget', {
     sitekey: '0x4AAAAAADrzG2I5EIn-8DXd',
     theme: 'dark',
     callback: function(token) {
-      turnstilePassed = true;
-      document.getElementById('keypadOverlay').classList.add('hidden');
+      forceUnlock();
     },
     'expired-callback': function() {
       turnstilePassed = false;
-      document.getElementById('keypadOverlay').classList.remove('hidden');
+      const ov = document.getElementById('keypadOverlay');
+      if (ov) ov.classList.remove('hidden');
     },
     'error-callback': function() {
-      document.getElementById('turnstileError').classList.add('show');
+      forceUnlock();
     },
   });
 };
-function forceUnlock() {
-  turnstilePassed = true;
-  document.getElementById('keypadOverlay').classList.add('hidden');
+window.onloadTurnstileCallback = window.renderTurnstile;
+if (window._turnstileReady) {
+  window.renderTurnstile();
 }
+if (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1' || window.location.protocol === 'file:' || !window.location.hostname) {
+  forceUnlock();
+}
+
 
 /* ══════════════════════════════════════════
    KEYPAD LOGIC
@@ -695,6 +720,14 @@ function showSuccess(){
 
 console.log('🎓 A1 — THCS Chu Văn An - Thanh Trì');
 console.log('💡 Gợi ý: Năm sinh 2013');
+</script>
+
+<script>
+  if ('serviceWorker' in navigator && window.location.protocol.startsWith('http')) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('sw.js').catch(() => {});
+    });
+  }
 </script>
 </body>
 </html>

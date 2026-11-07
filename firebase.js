@@ -1,48 +1,28 @@
-import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
-import { getDatabase, ref, push, onChildAdded } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-database.js";
+/**
+ * firebase.js — Firebase Realtime Database Integration
+ * Kỷ yếu A1 (2024 - 2028)
+ */
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.13.0/firebase-app.js";
+import { getDatabase, ref, push, onChildAdded } from "https://www.gstatic.com/firebasejs/10.13.0/firebase-database.js";
 
-const firebaseConfig = {
-  apiKey: "DÁN_VÀO",
-  authDomain: "DÁN_VÀO",
-  databaseURL: "DÁN_VÀO",
-  projectId: "DÁN_VÀO",
-  storageBucket: "DÁN_VÀO",
-  messagingSenderId: "DÁN_VÀO",
-  appId: "DÁN_VÀO"
+export const firebaseConfig = {
+  apiKey: "AIzaSyAGk_PVH9MHzZ3HhgFVf7c1hdH1d-i9yhc",
+  authDomain: "a1-chat-52003.firebaseapp.com",
+  databaseURL: "https://a1-chat-52003-default-rtdb.asia-southeast1.firebasedatabase.app",
+  projectId: "a1-chat-52003",
+  storageBucket: "a1-chat-52003.firebasestorage.app",
+  messagingSenderId: "690983023454",
+  appId: "1:690983023454:web:ebeb8a12b11ffc46f715cf"
 };
 
-const app = initializeApp(firebaseConfig);
-const db = getDatabase(app);
+export const app = initializeApp(firebaseConfig);
+export const db = getDatabase(app);
 
-window.sendMessage = function() {
-  const input = document.getElementById("chatInput");
-  const msg = input.value.trim();
-  if(msg === "") return;
-
+export function sendMessage(text) {
+  const msg = (text || "").trim();
+  if (!msg) return;
   push(ref(db, "chat"), {
     text: msg,
     time: Date.now()
   });
-
-  input.value = "";
 }
-
-function loadMessages() {
-  const box = document.getElementById("messages");
-
-  onChildAdded(ref(db, "chat"), (snapshot) => {
-    const data = snapshot.val();
-
-    let div = document.createElement("div");
-    div.innerText = data.text;
-
-    box.appendChild(div);
-    box.scrollTop = box.scrollHeight;
-  });
-}
-
-window.handleKey = function(e) {
-  if(e.key === "Enter") sendMessage();
-}
-
-loadMessages();

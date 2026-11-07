@@ -24,13 +24,13 @@
 
 | Requirement | Phase | Status |
 |-------------|-------|--------|
-| STAB-01 | Phase 1 | Pending |
-| STAB-02 | Phase 1 | Pending |
-| STAB-03 | Phase 1 | Pending |
-| FEAT-01 | Phase 2 | Pending |
-| FEAT-02 | Phase 2 | Pending |
-| FEAT-03 | Phase 2 | Pending |
-| DATA-01 | Phase 3 | Pending |
-| DATA-02 | Phase 3 | Pending |
-| DEPL-01 | Phase 4 | Pending |
-| DEPL-02 | Phase 4 | Pending |
+| STAB-01 | Phase 1 | Completed |
+| STAB-02 | Phase 1 | Completed |
+| STAB-03 | Phase 1 | Completed |
+| FEAT-01 | Phase 2 | Completed |
+| FEAT-02 | Phase 2 | Completed |
+| FEAT-03 | Phase 2 | Completed |
+| DATA-01 | Phase 3 | Completed |
+| DATA-02 | Phase 3 | Completed |
+| DEPL-01 | Phase 4 | Completed |
+| DEPL-02 | Phase 4 | Completed |

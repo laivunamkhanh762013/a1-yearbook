@@ -4,18 +4,26 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#03030c">
+<meta name="description" content="Trang kỷ yếu số lưu giữ kỷ niệm, danh sách thành viên, mốc thời gian và lưu bút tập thể lớp 7A1 THCS Chu Văn An.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Kỷ Yếu A1 - THCS Chu Văn An (2024 - 2028)">
+<meta property="og:description" content="Trang kỷ yếu số lưu giữ những khoảnh khắc, kỷ niệm và tình bạn của tập thể lớp 7A1 THCS Chu Văn An.">
+<meta property="og:image" content="assets/Lop.jpg">
 <title>A1 ( 2024 - 2028 )</title>
-<link rel="icon" href="Logolop.jpeg">
+<link rel="icon" href="assets/Logolop.jpeg">
+<link rel="manifest" href="manifest.webmanifest">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Baloo+2:wght@700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css">
+
 <link rel="stylesheet" href="gallery.css">
 <link rel="stylesheet" href="main.css">
 <script>
-  // Chặn truy cập trái phép nếu chưa login qua index.html
+  // Chặn truy cập trái phép nếu chưa login qua index.html (cho phép file:/// và localhost để preview thuận tiện)
   if (sessionStorage.getItem('a1_authenticated') !== 'true') {
-    window.location.replace('index.html');
+    if (window.location.protocol !== 'file:' && window.location.hostname !== 'localhost' && window.location.hostname !== '127.0.0.1' && window.location.hostname) {
+      window.location.replace('index.html');
+    }
   }
 </script>
 </head>
@@ -70,21 +78,24 @@
 <!-- NAVBAR -->
 <nav class="navbar" id="mainNavbar">
   <div class="navbar-logo" role="button" tabindex="0" onclick="window.scrollTo({top:0,behavior:'smooth'})" onkeydown="if(event.key==='Enter'||event.key===' ')window.scrollTo({top:0,behavior:'smooth'})" aria-label="Về đầu trang">
-    <img src="Logolop.jpeg" alt="Logo Lớp A1" decoding="async">
+    <img src="assets/Logolop.jpeg" alt="Logo Lớp A1" decoding="async">
     <div class="navbar-title">A1 — THCS CVA - TT (2024–2028)</div>
   </div>
   <div class="navbar-center">
-    <img src="PhamThuyAn.jpg" id="creatorAvatar" onerror="this.src='Logolop.jpeg'" class="navbar-avatar" alt="Creator: Thúy An" decoding="async" style="animation-delay:0.3s;cursor:pointer;">
+    <img src="assets/PhamThuyAn.jpg" id="creatorAvatar" onerror="this.src='assets/Logolop.jpeg'" class="navbar-avatar" alt="Creator: Thúy An" decoding="async" style="animation-delay:0.3s;cursor:pointer;">
     <div>
       <div class="navbar-made">Lưu giữ kỷ niệm thanh xuân 2024–2028 💫</div>
       <div class="navbar-creator">Creator &amp; Tester: Thúy An &amp; Dev Khánhh</div>
     </div>
-    <img src="LaiVuNamKhanh.jpg" id="testerAvatar" onerror="this.src='Logolop.jpeg'" class="navbar-avatar" alt="Tester: Dev Khánh" decoding="async" style="animation-delay:0.6s;cursor:pointer;">
+    <img src="assets/LaiVuNamKhanh.jpg" id="testerAvatar" onerror="this.src='assets/Logolop.jpeg'" class="navbar-avatar" alt="Tester: Dev Khánh" decoding="async" style="animation-delay:0.6s;cursor:pointer;">
   </div>
   <div class="navbar-menu" id="navbarMenu" role="navigation" aria-label="Chính">
     <a href="#memories">Khoảnh khắc</a>
     <a href="#members">Thành viên</a>
+    <a href="#polls">Bình chọn</a>
+    <a href="#guestbook">Lưu bút</a>
     <a href="#timeline">Timeline</a>
+    <button type="button" class="perf-mode-btn" id="perfModeBtn" title="Bật/Tắt chế độ mượt mà, giảm giật lag">⚡ Siêu mượt</button>
   </div>
   <button class="hamburger-btn" id="hamburgerBtn" aria-label="Mở menu điều hướng" aria-expanded="false" aria-controls="mobileOverlay">
     <span></span>
@@ -97,7 +108,10 @@
 <div class="mobile-overlay" id="mobileOverlay" role="dialog" aria-modal="true" aria-label="Menu điều hướng di động">
   <a href="#memories" data-close-overlay>📸 Khoảnh khắc</a>
   <a href="#members" data-close-overlay>👥 Thành viên</a>
+  <a href="#polls" data-close-overlay>🏆 Bình chọn</a>
+  <a href="#guestbook" data-close-overlay>✍️ Lưu bút</a>
   <a href="#timeline" data-close-overlay>📅 Timeline</a>
+  <button type="button" class="perf-mode-btn mobile-perf-btn" id="mobilePerfModeBtn">⚡ Bật chế độ mượt (Giảm lag)</button>
 </div>
 
 <!-- BOTTOM NAV (MOBILE) -->
@@ -109,6 +123,14 @@
   <a href="#members">
     <span class="nav-icon">👥</span>
     <span>Thành viên</span>
+  </a>
+  <a href="#polls">
+    <span class="nav-icon">🏆</span>
+    <span>Bình chọn</span>
+  </a>
+  <a href="#guestbook">
+    <span class="nav-icon">✍️</span>
+    <span>Lưu bút</span>
   </a>
   <a href="#timeline">
     <span class="nav-icon">📅</span>
@@ -266,13 +288,82 @@
   <div class="search-wrap">
     <div class="search-input-wrap">
       <span class="search-icon" aria-hidden="true">🔍</span>
-      <input id="searchInput" placeholder="Tìm kiếm thành viên..." aria-label="Tìm kiếm thành viên theo tên hoặc biệt danh" autocomplete="off">
+      <input id="searchInput" placeholder="Tìm kiếm thành viên theo tên, biệt danh..." aria-label="Tìm kiếm thành viên" autocomplete="off">
     </div>
+  </div>
+
+  <div class="filter-pills-wrap" id="filterPillsWrap" role="tablist" aria-label="Lọc theo môn học / đặc trưng">
+    <button type="button" class="filter-pill active" data-cat="all">🌟 Tất cả (45)</button>
+    <button type="button" class="filter-pill" data-cat="math">🔢 Toán</button>
+    <button type="button" class="filter-pill" data-cat="literature">📖 Văn</button>
+    <button type="button" class="filter-pill" data-cat="english">🇬🇧 Tiếng Anh</button>
+    <button type="button" class="filter-pill" data-cat="sport">⚽ Thể thao</button>
+    <button type="button" class="filter-pill" data-cat="khtn">🔬 KHTN</button>
+    <button type="button" class="filter-pill" data-cat="it">💻 IT</button>
+    <button type="button" class="filter-pill" data-cat="transferred">🎓 Cựu thành viên</button>
   </div>
   <div id="noResult" style="display:none;" role="status">❌ Không tìm thấy thành viên phù hợp</div>
   <div class="rainbow-banner"><span>👤 Click vào thẻ để xem Profile &amp; cảm xúc 👤 <br> Nếu chưa thấy ảnh hãy bấm vào logo lớp A1 góc trên trái!</span></div>
 
   <div class="members-grid" id="membersGrid"></div>
+</section>
+
+
+<!-- POLLS / SUPERLATIVES -->
+<section id="polls" class="polls-section reveal" aria-labelledby="pollsTitle">
+  <div class="polls-header">
+    <div class="polls-badge">🏆 BÌNH CHỌN VUI 7A1</div>
+    <h2 class="section-title" id="pollsTitle">Gương mặt tiêu biểu A1 ✨</h2>
+    <p class="polls-sub">Cùng tìm ra những "chiến thần" huyền thoại gắn liền với thanh xuân của lớp mình nhé!</p>
+  </div>
+  <div class="polls-grid" id="pollsGrid">
+    <!-- Rendered dynamically -->
+  </div>
+</section>
+
+<!-- GUESTBOOK / LƯU BÚT -->
+<section id="guestbook" class="guestbook-section reveal" aria-labelledby="guestbookTitle">
+  <div class="guestbook-header">
+    <div class="guestbook-badge">✍️ LƯU BÚT THANH XUÂN</div>
+    <h2 class="section-title" id="guestbookTitle">Hòm thư kỷ niệm A1 💌</h2>
+    <p class="guestbook-sub">Để lại vài dòng nhắn nhủ, kỷ niệm hài hước hay lời chúc gửi gắm tới cả tập thể A1!</p>
+  </div>
+
+  <div class="guestbook-container">
+    <div class="guestbook-form-card">
+      <div class="gb-form-avatar-box">
+        <img id="gbAvatarPreview" src="assets/Logolop.jpeg" alt="Avatar tác giả" class="gb-avatar-img">
+        <span class="gb-avatar-badge" id="gbAvatarBadge">A1</span>
+      </div>
+      <div class="gb-form-body">
+        <div class="gb-form-row">
+          <select id="gbSenderSelect" class="gb-select" aria-label="Bạn là ai trong lớp">
+            <option value="">-- Chọn tên bạn trong lớp --</option>
+            <option value="guest">✨ Bạn bè / Khách ghé thăm</option>
+          </select>
+          <input type="text" id="gbCustomName" class="gb-input" placeholder="Nhập tên của bạn..." style="display:none;" maxlength="30">
+        </div>
+        <textarea id="gbMessageInput" class="gb-textarea" placeholder="Viết dòng lưu bút thân thương gửi tới A1..." maxlength="280"></textarea>
+        <div class="gb-form-footer">
+          <div class="gb-quick-emojis" id="gbQuickEmojis">
+            <button type="button" class="gb-emoji-btn" data-emoji="💖">💖</button>
+            <button type="button" class="gb-emoji-btn" data-emoji="✨">✨</button>
+            <button type="button" class="gb-emoji-btn" data-emoji="🎉">🎉</button>
+            <button type="button" class="gb-emoji-btn" data-emoji="🔥">🔥</button>
+            <button type="button" class="gb-emoji-btn" data-emoji="🎓">🎓</button>
+            <button type="button" class="gb-emoji-btn" data-emoji="💫">💫</button>
+          </div>
+          <button type="button" class="gb-submit-btn" id="gbSubmitBtn">
+            <span>💌 Gửi lưu bút</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div class="guestbook-wall" id="guestbookWall">
+      <!-- Live messages wall -->
+    </div>
+  </div>
 </section>
 
 <!-- TIMELINE -->
@@ -375,84 +466,31 @@
 <!-- BACK TO TOP -->
 <button type="button" class="back-to-top" id="backToTop" aria-label="Lên đầu trang">↑</button>
 
-
+<!-- FLOATING AUDIO CONTROLLER -->
+<div class="audio-controller" id="audioController">
+  <button type="button" class="audio-toggle-btn" id="audioToggleBtn" aria-label="Bật/Tắt nhạc nền lofi thanh xuân" title="Bật/Tắt nhạc nền Lofi Thanh Xuân 🎵">
+    <span class="audio-icon" id="audioIcon">🎵</span>
+    <span class="audio-bars" id="audioBars">
+      <span class="bar bar-1"></span>
+      <span class="bar bar-2"></span>
+      <span class="bar bar-3"></span>
+      <span class="bar bar-4"></span>
+    </span>
+  </button>
+</div>
 
 <script src="https://www.gstatic.com/firebasejs/10.13.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.13.0/firebase-database-compat.js"></script>
 <script src="main.js"></script>
 <script src="gallery.js"></script>
 
-<!-- ★ STAR FIELD (Smooth Delta-time & Battery-efficient) ★ -->
-<canvas id="starCanvas" role="img" aria-label="Hiệu ứng sao nền lung linh">Hiệu ứng không gian</canvas>
+
 <script>
-(function(){
-  // Tắt trên mobile để chống lag và tiết kiệm pin
-  if (window.innerWidth < 769 || (navigator.hardwareConcurrency && navigator.hardwareConcurrency < 4)) {
-    var sc = document.getElementById('starCanvas');
-    if (sc) sc.style.display = 'none';
-    return;
-  }
-
-  var canvas = document.getElementById('starCanvas');
-  if (!canvas) return;
-  var ctx = canvas.getContext('2d');
-  var W, H;
-
-  function resize() {
-    W = canvas.width = window.innerWidth;
-    H = canvas.height = window.innerHeight;
-  }
-  resize();
-  window.addEventListener('resize', resize, { passive: true });
-
-  var colors = ['#00f5d4','#8b5cf6','#f43f8e','#f59e0b','#ffffff'];
-  var stars = [];
-  var NUM_STARS = 75;
-  for (var i = 0; i < NUM_STARS; i++) {
-    stars.push({
-      x: Math.random() * window.innerWidth,
-      y: Math.random() * window.innerHeight,
-      r: Math.random() * 1.2 + 0.2,
-      a: Math.random(),
-      speed: (0.15 + Math.random() * 0.35) * (Math.random() < 0.5 ? -1 : 1),
-      c: colors[Math.floor(Math.random() * colors.length)]
+  if ('serviceWorker' in navigator && window.location.protocol.startsWith('http')) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('sw.js').catch(() => {});
     });
   }
-
-  var lastTime = performance.now();
-  var isTabActive = true;
-  document.addEventListener('visibilitychange', function() {
-    isTabActive = !document.hidden;
-    if (isTabActive) lastTime = performance.now();
-  });
-
-  function render(now) {
-    if (!isTabActive) {
-      requestAnimationFrame(render);
-      return;
-    }
-    var dt = (now - lastTime) / 1000;
-    lastTime = now;
-    if (dt > 0.1) dt = 0.1; // clamp lag spike
-
-    ctx.clearRect(0, 0, W, H);
-    for (var i = 0; i < stars.length; i++) {
-      var s = stars[i];
-      s.a += s.speed * dt;
-      if (s.a <= 0) { s.a = 0; s.speed = Math.abs(s.speed); }
-      else if (s.a >= 1) { s.a = 1; s.speed = -Math.abs(s.speed); }
-
-      ctx.beginPath();
-      ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
-      ctx.fillStyle = s.c;
-      ctx.globalAlpha = s.a * 0.75;
-      ctx.fill();
-    }
-    ctx.globalAlpha = 1;
-    requestAnimationFrame(render);
-  }
-  requestAnimationFrame(render);
-})();
 </script>
 </body>
 </html>
