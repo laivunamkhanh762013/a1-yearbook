@@ -315,7 +315,7 @@ body > *::before {
 .swarm-guide-line {
   position: fixed;
   pointer-events: none;
-  opacity: 0.55;
+  opacity: 0.32;
   border: 0 dashed currentColor;
 }
 
@@ -387,6 +387,18 @@ body > *::before {
   transform: scale(0.95);
 }
 
+.swarm-hud-btn.active {
+  background: linear-gradient(135deg, rgba(0, 245, 212, 0.24), rgba(139, 92, 246, 0.36));
+  border-color: rgba(0, 245, 212, 0.72);
+  color: #00f5d4;
+  box-shadow: 0 0 12px rgba(0, 245, 212, 0.28), 0 0 8px rgba(139, 92, 246, 0.24);
+}
+
+.swarm-hud-btn.active:hover {
+  background: linear-gradient(135deg, rgba(0, 245, 212, 0.34), rgba(139, 92, 246, 0.48));
+  border-color: rgba(0, 245, 212, 0.9);
+}
+
 .swarm-hud-stop {
   background: rgba(244, 63, 142, 0.18);
   border-color: rgba(244, 63, 142, 0.45);
@@ -441,7 +453,7 @@ body > *::before {
 }
 
 /* Logo */
-.navbar-logo { display: flex; align-items: center; gap: 12px; }
+.navbar-logo { display: flex; align-items: center; gap: 12px; flex-shrink: 0; }
 .navbar-logo img {
   height: 40px; border-radius: 12px;
   border: 1px solid rgba(255,255,255,0.1);
@@ -461,12 +473,13 @@ body > *::before {
 
 /* Center */
 .navbar-center {
-  flex: 1; text-align: center;
-  display: flex; align-items: center; justify-content: center; gap: 14px;
+  flex: 1; text-align: center; min-width: 0;
+  display: flex; align-items: center; justify-content: center; gap: 10px;
 }
-.navbar-made { font-size: 11px; color: var(--muted); font-weight: 500; }
+.navbar-made { font-size: 10.5px; color: var(--muted); font-weight: 500; white-space: nowrap; }
 .navbar-creator {
-  font-family: var(--font-display); font-size: 19px; font-weight: 800;
+  font-family: var(--font-display); font-size: clamp(13px, 1.15vw, 17px); font-weight: 800;
+  white-space: nowrap;
   background: linear-gradient(90deg, var(--gold), var(--rose), var(--cyan));
   background-size: 200%;
   -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
@@ -486,15 +499,15 @@ body > *::before {
 
 /* Nav menu */
 .navbar-menu {
-  display: flex; gap: 3px;
+  display: flex; gap: 2px; flex-shrink: 0;
   background: rgba(255,255,255,0.035);
   padding: 4px; border-radius: 999px;
   border: 1px solid rgba(255,255,255,0.05);
 }
 .navbar-menu a {
-  padding: 8px 18px; border-radius: 999px;
+  padding: 7px 11px; border-radius: 999px;
   text-decoration: none; color: var(--muted-bright);
-  font-weight: 600; font-size: 13px; white-space: nowrap;
+  font-weight: 600; font-size: 12.5px; white-space: nowrap;
   transition: all 0.25s ease; position: relative;
 }
 .navbar-menu a::after { display: none; }
@@ -1699,6 +1712,21 @@ img[loading="lazy"] { background: rgba(255,255,255,0.015); }
 /* ═══════════════════════════════════════════
    RESPONSIVE
    ═══════════════════════════════════════════ */
+@media (max-width: 1420px) {
+  .navbar            { padding: 10px 14px; gap: 10px; }
+  .navbar-logo       { gap: 8px; }
+  .navbar-logo img   { height: 34px; }
+  .navbar-title      { font-size: 13.5px; }
+  .navbar-center     { gap: 8px; }
+  .navbar-avatar     { width: 36px; height: 36px; }
+  .navbar-menu a     { padding: 6px 9px; font-size: 12px; }
+  .perf-mode-btn,
+  .swarm-rebuild-btn { padding: 5px 9px; font-size: 11.5px; }
+}
+@media (max-width: 1180px) {
+  .navbar        { justify-content: space-between; padding: 10px 18px; }
+  .navbar-center { display: none; }
+}
 @media (max-width: 768px) {
   .transferred-section-wrap {
     padding: 20px 14px;
@@ -2118,7 +2146,8 @@ img[loading="lazy"] { background: rgba(255,255,255,0.015); }
 
 /* ── Navbar creator text upgrade ── */
 .navbar-creator {
-  font-family: var(--font-display); font-size: 19px; font-weight: 800;
+  font-family: var(--font-display); font-size: clamp(13px, 1.15vw, 17px); font-weight: 800;
+  white-space: nowrap;
   background: linear-gradient(90deg, var(--gold), var(--rose), var(--cyan), var(--violet));
   background-size: 300%;
   -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
@@ -2829,7 +2858,7 @@ body::before {
   color: #00f5d4;
   border: 1px solid rgba(0, 245, 212, 0.3);
   border-radius: 999px;
-  padding: 6px 14px;
+  padding: 6px 11px;
   font-size: 12px;
   font-weight: 700;
   cursor: pointer;
@@ -2837,6 +2866,8 @@ body::before {
   font-family: inherit;
   outline: none;
   user-select: none;
+  white-space: nowrap;
+  flex-shrink: 0;
 }
 .perf-mode-btn:hover {
   background: rgba(0, 245, 212, 0.2);
@@ -2871,7 +2902,7 @@ body::before {
   color: #f5f3ff;
   border: 1px solid transparent;
   border-radius: 999px;
-  padding: 6px 14px;
+  padding: 6px 11px;
   font-size: 12px;
   font-weight: 700;
   cursor: pointer;
@@ -2880,6 +2911,7 @@ body::before {
   outline: none;
   user-select: none;
   white-space: nowrap;
+  flex-shrink: 0;
 }
 .swarm-rebuild-btn:hover {
   background:
