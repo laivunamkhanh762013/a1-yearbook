@@ -1196,6 +1196,467 @@ if (testerAvatar) {
   document.addEventListener('mouseleave', () => { glow.classList.remove('visible'); }, { passive: true });
 })();
 
+// ====== SWARM CURSOR ENGINE (Boids / Neon Firefly Swarm) ======
+(function initSwarmCursor() {
+  const canvas = document.getElementById('swarmCursorCanvas');
+  if (!canvas) return;
+
+  const isTouch = ('ontouchstart' in window) || (navigator.maxTouchPoints > 0);
+  const isLowEnd = window.innerWidth < 768 || (navigator.hardwareConcurrency && navigator.hardwareConcurrency < 4);
+  const reducedMotionQuery = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
+  if (isTouch || isLowEnd || (reducedMotionQuery && reducedMotionQuery.matches)) {
+    canvas.style.display = 'none';
+    return;
+  }
+
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return;
+
+  const PALETTE = [
+    { hex: '#00f5d4', rgb: '0, 245, 212' },
+    { hex: '#8b5cf6', rgb: '139, 92, 246' },
+    { hex: '#f43f8e', rgb: '244, 63, 142' },
+    { hex: '#f59e0b', rgb: '245, 158, 11' }
+  ];
+
+  const BOID_COUNT = 20;
+  const TRAIL_LEN = 5;
+  const SEPARATION_DIST = 22;
+  const ALIGN_DIST = 48;
+  const LINK_DIST = 44;
+  const MAX_SPEED = 950;
+  const IDLE_TIMEOUT_MS = 2000;
+
+  let displayW = window.innerWidth;
+  let displayH = window.innerHeight;
+  let dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+  let animId = null;
+  let lastTime = 0;
+  let lastMoveTime = 0;
+  let lastBurstTime = 0;
+
+  let hasPointer = false;
+  let isActive = false;
+  let mouseX = -1000;
+  let mouseY = -1000;
+  let prevMouseX = -1000;
+  let prevMouseY = -1000;
+  let swarmAlpha = 0;
+  let targetAlpha = 0;
+  let rippleColorIdx = 0;
+  const ripples = [];
+
+  // Pre-render radial neon glow sprites once to avoid expensive per-frame shadowBlur
+  const SPRITE_SIZE = 40;
+  const glowSprites = PALETTE.map((c) => {
+    const off = document.createElement('canvas');
+    off.width = SPRITE_SIZE;
+    off.height = SPRITE_SIZE;
+    const octx = off.getContext('2d');
+    if (octx) {
+      const half = SPRITE_SIZE / 2;
+      const grad = octx.createRadialGradient(half, half, 0, half, half, half);
+      grad.addColorStop(0, 'rgba(255, 255, 255, 0.95)');
+      grad.addColorStop(0.18, 'rgba(' + c.rgb + ', 0.85)');
+      grad.addColorStop(0.45, 'rgba(' + c.rgb + ', 0.28)');
+      grad.addColorStop(1, 'rgba(' + c.rgb + ', 0)');
+      octx.fillStyle = grad;
+      octx.fillRect(0, 0, SPRITE_SIZE, SPRITE_SIZE);
+    }
+    return off;
+  });
+
+  const boids = [];
+  for (let i = 0; i < BOID_COUNT; i++) {
+    const angle = (Math.PI * 2 * i) / BOID_COUNT + Math.random() * 0.4;
+    const orbitRadius = 14 + (i % 5) * 6 + Math.random() * 6;
+    boids.push({
+      x: 0,
+      y: 0,
+      vx: 0,
+      vy: 0,
+      trailX: new Float32Array(TRAIL_LEN),
+      trailY: new Float32Array(TRAIL_LEN),
+      colorIdx: i % PALETTE.length,
+      orbitAngle: angle,
+      orbitSpeed: (1.4 + Math.random() * 1.6) * (i % 2 === 0 ? 1 : -1),
+      orbitRadius: orbitRadius,
+      spring: 22 + Math.random() * 16,
+      size: 1.5 + Math.random() * 1.3,
+      pulsePhase: Math.random() * Math.PI * 2
+    });
+  }
+
+  function snapBoidsToCursor(cx, cy) {
+    for (let i = 0; i < BOID_COUNT; i++) {
+      const b = boids[i];
+      const bx = cx + Math.cos(b.orbitAngle) * b.orbitRadius;
+      const by = cy + Math.sin(b.orbitAngle) * b.orbitRadius;
+      b.x = bx;
+      b.y = by;
+      b.vx = -Math.sin(b.orbitAngle) * 20;
+      b.vy = Math.cos(b.orbitAngle) * 20;
+      for (let t = 0; t < TRAIL_LEN; t++) {
+        b.trailX[t] = bx;
+        b.trailY[t] = by;
+      }
+    }
+    prevMouseX = cx;
+    prevMouseY = cy;
+  }
+
+  function isPausedState() {
+    return document.hidden ||
+      document.body.classList.contains('lite-mode') ||
+      window.innerWidth < 768 ||
+      (reducedMotionQuery && reducedMotionQuery.matches);
+  }
+
+  function stopLoop() {
+    if (animId !== null) {
+      cancelAnimationFrame(animId);
+      animId = null;
+    }
+  }
+
+  function clearCanvas() {
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, displayW, displayH);
+  }
+
+  function pauseAndClear() {
+    stopLoop();
+    isActive = false;
+    targetAlpha = 0;
+    swarmAlpha = 0;
+    ripples.length = 0;
+    clearCanvas();
+  }
+
+  function startLoop() {
+    if (animId !== null || isPausedState()) return;
+    lastTime = performance.now();
+    animId = requestAnimationFrame(animate);
+  }
+
+  function resizeCanvas() {
+    displayW = window.innerWidth;
+    displayH = window.innerHeight;
+    if (displayW < 768) {
+      pauseAndClear();
+      canvas.style.display = 'none';
+      return;
+    }
+    canvas.style.display = '';
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = Math.floor(displayW * dpr);
+    canvas.height = Math.floor(displayH * dpr);
+    canvas.style.width = displayW + 'px';
+    canvas.style.height = displayH + 'px';
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+
+  function triggerBurst(bx, by) {
+    if (isPausedState()) return;
+    if (swarmAlpha < 0.02) snapBoidsToCursor(bx, by);
+    hasPointer = true;
+    isActive = true;
+    targetAlpha = 1;
+    lastMoveTime = performance.now();
+
+    for (let i = 0; i < BOID_COUNT; i++) {
+      const b = boids[i];
+      let dx = b.x - bx;
+      let dy = b.y - by;
+      let dist = Math.hypot(dx, dy);
+      if (dist < 1) {
+        dx = Math.cos(b.orbitAngle);
+        dy = Math.sin(b.orbitAngle);
+        dist = 1;
+      }
+      const nx = dx / dist;
+      const ny = dy / dist;
+      const impulse = 190 + Math.random() * 150;
+      b.vx += nx * impulse - ny * 70;
+      b.vy += ny * impulse + nx * 70;
+    }
+
+    if (ripples.length >= 4) ripples.shift();
+    ripples.push({
+      x: bx,
+      y: by,
+      r: 5,
+      maxR: 52,
+      life: 0,
+      dur: 0.42,
+      rgb: PALETTE[rippleColorIdx].rgb
+    });
+    rippleColorIdx = (rippleColorIdx + 1) % PALETTE.length;
+    startLoop();
+  }
+
+  function updatePhysics(dt, now) {
+    if (isActive && now - lastMoveTime > IDLE_TIMEOUT_MS) {
+      isActive = false;
+      targetAlpha = 0;
+    }
+
+    const fadeRate = targetAlpha > swarmAlpha ? 10 : 3.5;
+    swarmAlpha += (targetAlpha - swarmAlpha) * (1 - Math.exp(-fadeRate * dt));
+
+    const cursorSpeed = Math.hypot(mouseX - prevMouseX, mouseY - prevMouseY) / Math.max(dt, 0.001);
+    prevMouseX = mouseX;
+    prevMouseY = mouseY;
+    const speedExpand = Math.min(cursorSpeed * 0.012, 18);
+    const damp = Math.pow(0.86, dt * 60);
+
+    for (let i = 0; i < BOID_COUNT; i++) {
+      const b = boids[i];
+      b.orbitAngle += b.orbitSpeed * dt;
+
+      const targetX = mouseX + Math.cos(b.orbitAngle) * (b.orbitRadius + speedExpand);
+      const targetY = mouseY + Math.sin(b.orbitAngle) * (b.orbitRadius + speedExpand);
+
+      let ax = (targetX - b.x) * b.spring;
+      let ay = (targetY - b.y) * b.spring;
+
+      let alignVx = 0;
+      let alignVy = 0;
+      let neighbors = 0;
+
+      for (let j = 0; j < BOID_COUNT; j++) {
+        if (i === j) continue;
+        const o = boids[j];
+        const dx = b.x - o.x;
+        const dy = b.y - o.y;
+        const distSq = dx * dx + dy * dy;
+        if (distSq > 0.001 && distSq < SEPARATION_DIST * SEPARATION_DIST) {
+          const dist = Math.sqrt(distSq);
+          const push = (SEPARATION_DIST - dist) / SEPARATION_DIST;
+          ax += (dx / dist) * push * 420;
+          ay += (dy / dist) * push * 420;
+        }
+        if (distSq < ALIGN_DIST * ALIGN_DIST) {
+          alignVx += o.vx;
+          alignVy += o.vy;
+          neighbors++;
+        }
+      }
+
+      if (neighbors > 0) {
+        ax += ((alignVx / neighbors) - b.vx) * 2.2;
+        ay += ((alignVy / neighbors) - b.vy) * 2.2;
+      }
+
+      b.vx += ax * dt;
+      b.vy += ay * dt;
+
+      const speed = Math.hypot(b.vx, b.vy);
+      if (speed > MAX_SPEED) {
+        const scale = MAX_SPEED / speed;
+        b.vx *= scale;
+        b.vy *= scale;
+      }
+
+      b.vx *= damp;
+      b.vy *= damp;
+      b.x += b.vx * dt;
+      b.y += b.vy * dt;
+
+      for (let t = TRAIL_LEN - 1; t > 0; t--) {
+        b.trailX[t] = b.trailX[t - 1];
+        b.trailY[t] = b.trailY[t - 1];
+      }
+      b.trailX[0] = b.x;
+      b.trailY[0] = b.y;
+    }
+
+    for (let i = ripples.length - 1; i >= 0; i--) {
+      const rp = ripples[i];
+      rp.life += dt;
+      if (rp.life >= rp.dur) {
+        ripples.splice(i, 1);
+      } else {
+        const p = rp.life / rp.dur;
+        rp.r = 5 + (rp.maxR - 5) * (1 - Math.pow(1 - p, 2));
+      }
+    }
+  }
+
+  function renderFrame(now) {
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, displayW, displayH);
+
+    if (swarmAlpha > 0.008) {
+      // Subtle neon constellation links between close boids
+      ctx.lineWidth = 0.6;
+      for (let i = 0; i < BOID_COUNT; i++) {
+        const a = boids[i];
+        const rgb = PALETTE[a.colorIdx].rgb;
+        for (let j = i + 1; j < BOID_COUNT; j++) {
+          const b = boids[j];
+          const dx = a.x - b.x;
+          const dy = a.y - b.y;
+          const distSq = dx * dx + dy * dy;
+          if (distSq < LINK_DIST * LINK_DIST) {
+            const dist = Math.sqrt(distSq);
+            const alpha = (1 - dist / LINK_DIST) * 0.18 * swarmAlpha;
+            ctx.beginPath();
+            ctx.moveTo(a.x, a.y);
+            ctx.lineTo(b.x, b.y);
+            ctx.strokeStyle = 'rgba(' + rgb + ', ' + alpha.toFixed(3) + ')';
+            ctx.stroke();
+          }
+        }
+      }
+
+      // Tapered stardust trails
+      for (let i = 0; i < BOID_COUNT; i++) {
+        const b = boids[i];
+        const rgb = PALETTE[b.colorIdx].rgb;
+        for (let t = TRAIL_LEN - 1; t > 0; t--) {
+          const frac = 1 - t / TRAIL_LEN;
+          ctx.beginPath();
+          ctx.moveTo(b.trailX[t], b.trailY[t]);
+          ctx.lineTo(b.trailX[t - 1], b.trailY[t - 1]);
+          ctx.strokeStyle = 'rgba(' + rgb + ', ' + (frac * 0.38 * swarmAlpha).toFixed(3) + ')';
+          ctx.lineWidth = Math.max(0.5, b.size * frac * 0.9);
+          ctx.stroke();
+        }
+      }
+
+      // Additive luminous firefly orbs
+      ctx.globalCompositeOperation = 'lighter';
+      for (let i = 0; i < BOID_COUNT; i++) {
+        const b = boids[i];
+        const pulse = 0.75 + 0.25 * Math.sin(now * 0.0045 + b.pulsePhase);
+        const drawSize = b.size * 8.5;
+        ctx.globalAlpha = Math.min(1, swarmAlpha * pulse);
+        ctx.drawImage(glowSprites[b.colorIdx], b.x - drawSize / 2, b.y - drawSize / 2, drawSize, drawSize);
+      }
+      ctx.globalCompositeOperation = 'source-over';
+      ctx.globalAlpha = 1;
+    }
+
+    // Gentle neon click ripples
+    for (let i = 0; i < ripples.length; i++) {
+      const rp = ripples[i];
+      const p = rp.life / rp.dur;
+      const alpha = (1 - p) * 0.55;
+      ctx.beginPath();
+      ctx.arc(rp.x, rp.y, rp.r, 0, Math.PI * 2);
+      ctx.strokeStyle = 'rgba(' + rp.rgb + ', ' + alpha.toFixed(3) + ')';
+      ctx.lineWidth = 1.6 * (1 - p * 0.6);
+      ctx.stroke();
+    }
+  }
+
+  function animate(now) {
+    if (isPausedState()) {
+      pauseAndClear();
+      return;
+    }
+
+    const dt = Math.min((now - lastTime) / 1000, 0.05);
+    lastTime = now;
+
+    updatePhysics(dt, now);
+    renderFrame(now);
+
+    if (!isActive && swarmAlpha <= 0.008 && ripples.length === 0) {
+      swarmAlpha = 0;
+      clearCanvas();
+      stopLoop();
+      return;
+    }
+
+    animId = requestAnimationFrame(animate);
+  }
+
+  document.addEventListener('mousemove', (e) => {
+    const cx = e.clientX;
+    const cy = e.clientY;
+    const wasCold = !hasPointer || swarmAlpha < 0.02;
+    hasPointer = true;
+    mouseX = cx;
+    mouseY = cy;
+    lastMoveTime = performance.now();
+
+    if (isPausedState()) return;
+    if (wasCold) snapBoidsToCursor(cx, cy);
+    isActive = true;
+    targetAlpha = 1;
+    startLoop();
+  }, { passive: true });
+
+  document.addEventListener('mousedown', (e) => {
+    lastBurstTime = performance.now();
+    mouseX = e.clientX;
+    mouseY = e.clientY;
+    triggerBurst(e.clientX, e.clientY);
+  }, { passive: true });
+
+  document.addEventListener('click', (e) => {
+    const now = performance.now();
+    if (now - lastBurstTime <= 250) return;
+    const hasCoords = e.clientX !== 0 || e.clientY !== 0;
+    const bx = hasCoords ? e.clientX : mouseX;
+    const by = hasCoords ? e.clientY : mouseY;
+    if (bx < 0 || by < 0) return;
+    mouseX = bx;
+    mouseY = by;
+    triggerBurst(bx, by);
+  }, { passive: true });
+
+  document.addEventListener('mouseleave', () => {
+    isActive = false;
+    targetAlpha = 0;
+  }, { passive: true });
+
+  window.addEventListener('blur', () => {
+    isActive = false;
+    targetAlpha = 0;
+  }, { passive: true });
+
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) {
+      stopLoop();
+    } else if (!isPausedState() && (isActive || swarmAlpha > 0.008 || ripples.length > 0)) {
+      startLoop();
+    }
+  });
+
+  if (typeof MutationObserver !== 'undefined') {
+    const bodyObserver = new MutationObserver(() => {
+      if (document.body.classList.contains('lite-mode')) {
+        pauseAndClear();
+      } else if (!isPausedState() && hasPointer) {
+        if (swarmAlpha < 0.02) snapBoidsToCursor(mouseX, mouseY);
+        lastMoveTime = performance.now();
+        isActive = true;
+        targetAlpha = 1;
+        startLoop();
+      }
+    });
+    bodyObserver.observe(document.body, { attributes: true, attributeFilter: ['class'] });
+  }
+
+  if (reducedMotionQuery && typeof reducedMotionQuery.addEventListener === 'function') {
+    reducedMotionQuery.addEventListener('change', (e) => {
+      if (e.matches) {
+        pauseAndClear();
+        canvas.style.display = 'none';
+      } else if (window.innerWidth >= 768) {
+        resizeCanvas();
+      }
+    });
+  }
+
+  window.addEventListener('resize', debounce(resizeCanvas, 200), { passive: true });
+  resizeCanvas();
+})();
+
 // ====== NAVBAR SCROLL ENHANCE ======
 (function(){
   const nav = document.getElementById('mainNavbar');
