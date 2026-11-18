@@ -228,6 +228,13 @@ body > *::before {
 }
 .cursor-glow.visible { opacity: 1; }
 
+.swarm-cursor-canvas {
+  position: fixed; inset: 0;
+  width: 100%; height: 100%;
+  pointer-events: none;
+  z-index: 999998;
+}
+
 
 /* ═══════════════════════════════════════════
    NAVBAR
@@ -2048,7 +2055,8 @@ body::before {
 /* ── PERFORMANCE: Tắt star canvas animation trên mobile ── */
 @media (max-width: 768px) {
   #starCanvas { display: none !important; }
-  .cursor-glow { display: none !important; }
+  .cursor-glow,
+  .swarm-cursor-canvas { display: none !important; }
   body::before { animation: none !important; }
 }
 
@@ -2679,6 +2687,7 @@ body.lite-mode {
 body.lite-mode #particleCanvas,
 body.lite-mode #starCanvas,
 body.lite-mode .cursor-glow,
+body.lite-mode .swarm-cursor-canvas,
 body.lite-mode .load-particle {
   display: none !important;
 }
@@ -2718,7 +2727,7 @@ body.lite-mode .gb-card {
 
 /* Tôn trọng cài đặt giảm chuyển động của hệ điều hành */
 @media (prefers-reduced-motion: reduce) {
-  #particleCanvas, #starCanvas, .cursor-glow { display: none !important; }
+  #particleCanvas, #starCanvas, .cursor-glow, .swarm-cursor-canvas { display: none !important; }
   * {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
