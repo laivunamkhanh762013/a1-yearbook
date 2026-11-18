@@ -15,6 +15,7 @@
   const hud = document.getElementById('swarmRebuildHud');
   const hudStatus = document.getElementById('swarmHudStatus');
   const speedBtn = document.getElementById('swarmSpeedBtn');
+  const tourBtn = document.getElementById('swarmTourBtn');
   const stopBtn = document.getElementById('swarmStopBtn');
 
   const SWARM_AGENTS = [
@@ -129,6 +130,10 @@
   let mouseY = -1000;
 
   let isRebuilding = false;
+  let autoTour = false;
+  let autoTourTargetScrollY = null;
+  let autoScrollStuckTime = 0;
+  let lastHudText = '';
   let speedIndex = 0;
   let speedMultiplier = SPEED_LEVELS[0];
   let rebuildTasks = [];
@@ -615,6 +620,7 @@
     box.style.backgroundColor = 'rgba(' + agent.rgb + ', ' + (isText ? '0.09' : '0.05') + ')';
     box.style.boxShadow = '0 0 0 1px rgba(' + agent.rgb + ', 0.2), inset 0 0 18px rgba(' + agent.rgb + ', 0.06)';
     box.style.transition = 'opacity 0.22s ease';
+    box.style.display = 'none';
 
     const corners = [
       'top:-3px;left:-3px;',
@@ -650,13 +656,13 @@
     hGuide.className = 'swarm-guide-line';
     hGuide.style.cssText =
       'position:fixed;left:0;right:0;height:1px;border-top:1px dashed rgba(' + agent.rgb + ',0.5);' +
-      'pointer-events:none;transition:opacity 0.2s ease;';
+      'pointer-events:none;transition:opacity 0.2s ease;display:none;';
 
     const vGuide = document.createElement('div');
     vGuide.className = 'swarm-guide-line';
     vGuide.style.cssText =
       'position:fixed;top:0;bottom:0;width:1px;border-left:1px dashed rgba(' + agent.rgb + ',0.5);' +
-      'pointer-events:none;transition:opacity 0.2s ease;';
+      'pointer-events:none;transition:opacity 0.2s ease;display:none;';
 
     wireStage.appendChild(hGuide);
     wireStage.appendChild(vGuide);
@@ -678,23 +684,64 @@
   }
 
   function updateHudStatus(text) {
+    const nextText = text || ('Swarm đang vẽ: ' + revealedCount + '/' + rebuildTasks.length);
+    if (nextText === lastHudText) return;
+    lastHudText = nextText;
     if (hudStatus) {
-      hudStatus.textContent = text || ('Swarm đang vẽ: ' + revealedCount + '/' + rebuildTasks.length);
+      hudStatus.textContent = nextText;
+    }
+  }
+
+  function setAutoTour(enabled) {
+    autoTour = Boolean(enabled);
+    if (!autoTour) {
+      autoTourTargetScrollY = null;
+      autoScrollStuckTime = 0;
+    }
+    if (tourBtn) {
+      tourBtn.classList.toggle('active', autoTour);
+      tourBtn.setAttribute('aria-pressed', autoTour ? 'true' : 'false');
+    }
+  }
+
+  function clampCursorRender(x, y) {
+    const maxX = Math.max(8, displayW - 110);
+    const maxY = Math.max(8, displayH - 36);
+    return {
+      x: Math.max(8, Math.min(maxX, x)),
+      y: Math.max(8, Math.min(maxY, y))
+    };
+  }
+
+  function clampSafeIdlePos(x, y) {
+    const minX = 40;
+    const maxX = Math.max(minX, displayW - 120);
+    const minY = 90;
+    const maxY = Math.max(minY, displayH - 110);
+    return {
+      x: Math.max(minX, Math.min(maxX, x)),
+      y: Math.max(minY, Math.min(maxY, y))
+    };
+  }
+
+  function scrollStepInstant(dy) {
+    try {
+      window.scrollBy({ top: dy, left: 0, behavior: 'instant' });
+    } catch (err) {
+      window.scrollBy(0, dy);
     }
   }
 
   function pickNextTaskForCursor() {
-    const viewH = window.innerHeight;
+    const viewH = window.innerHeight || displayH;
     let bestInView = null;
     let bestInViewScore = Infinity;
-    let bestFallback = null;
-    let bestFallbackScore = Infinity;
 
     for (let i = 0; i < rebuildTasks.length; i++) {
       const t = rebuildTasks[i];
       if (t.status !== 'pending') continue;
       const rect = t.el.getBoundingClientRect();
-      const inView = rect.bottom >= -60 && rect.top <= viewH + 140;
+      const inView = rect.bottom >= -20 && rect.top <= viewH + 20;
       if (inView) {
         // Prefer top-down within current viewport
         const score = rect.top + rect.left * 0.05;
@@ -702,33 +749,75 @@
           bestInViewScore = score;
           bestInView = t;
         }
-      } else {
-        // Fallback: closest to viewport / top-down
-        const dist = rect.top < 0 ? Math.abs(rect.bottom) + 5000 : rect.top;
-        if (dist < bestFallbackScore) {
-          bestFallbackScore = dist;
-          bestFallback = t;
+      }
+    }
+
+    return bestInView;
+  }
+
+  function findNextOffscreenPendingTask() {
+    const viewH = window.innerHeight || displayH;
+    let bestBelow = null;
+    let bestBelowTop = Infinity;
+    let bestAbove = null;
+    let bestAboveTop = Infinity;
+
+    for (let i = 0; i < rebuildTasks.length; i++) {
+      const t = rebuildTasks[i];
+      if (t.status !== 'pending') continue;
+      const rect = t.el.getBoundingClientRect();
+      if (rect.width < 1 || rect.height < 1) continue;
+      if (rect.top > viewH + 20) {
+        if (rect.top < bestBelowTop) {
+          bestBelowTop = rect.top;
+          bestBelow = t;
+        }
+      } else if (rect.bottom < -20) {
+        if (rect.top < bestAboveTop) {
+          bestAboveTop = rect.top;
+          bestAbove = t;
         }
       }
     }
 
-    return bestInView || bestFallback;
+    return { below: bestBelow, above: bestAbove };
+  }
+
+  function revealUnreachablePendingTasks() {
+    let changed = false;
+    for (let i = 0; i < rebuildTasks.length; i++) {
+      const t = rebuildTasks[i];
+      if (t.status === 'pending') {
+        t.status = 'done';
+        t.el.classList.remove('swarm-el-pending');
+        t.el.classList.add('swarm-el-revealed');
+        if (t.el.classList.contains('reveal')) {
+          t.el.classList.add('visible');
+        }
+        revealedCount++;
+        changed = true;
+      }
+    }
+    if (changed) {
+      updateHudStatus();
+    }
   }
 
   function assignTaskToCursor(cursor, task) {
     task.status = 'active';
-    const rect = task.el.getBoundingClientRect();
-    const inView = rect.bottom >= -100 && rect.top <= window.innerHeight + 160;
-    const offscreenScale = inView ? 1 : 0.35;
+    const safeStart = clampCursorRender(
+      cursor.x < -50 ? (40 + Math.random() * Math.max(40, displayW - 160)) : cursor.x,
+      cursor.y < -50 ? (90 + Math.random() * Math.max(40, displayH - 200)) : cursor.y
+    );
 
     cursor.task = {
       item: task,
       phase: 'fly',
       elapsed: 0,
-      startX: cursor.x < -50 ? Math.random() * displayW : cursor.x,
-      startY: cursor.y < -50 ? Math.random() * displayH : cursor.y,
-      flyDur: (0.16 + Math.random() * 0.08) * offscreenScale,
-      dragDur: (task.isText ? 0.30 : (0.34 + Math.random() * 0.12)) * offscreenScale,
+      startX: safeStart.x,
+      startY: safeStart.y,
+      flyDur: 0.16 + Math.random() * 0.08,
+      dragDur: task.isText ? 0.30 : (0.34 + Math.random() * 0.12),
       overlay: null
     };
   }
@@ -759,6 +848,8 @@
       finishTimer = null;
     }
     isRebuilding = false;
+    setAutoTour(false);
+    lastHudText = '';
     document.body.classList.remove('swarm-rebuilding');
     if (rebuildBtn) rebuildBtn.classList.remove('active');
     if (mobileRebuildBtn) mobileRebuildBtn.classList.remove('active');
@@ -809,6 +900,8 @@
     if (!targets.length) return;
 
     isRebuilding = true;
+    setAutoTour(false);
+    lastHudText = '';
     rebuildTasks = targets;
     revealedCount = 0;
     noteStep = 0;
@@ -825,14 +918,18 @@
       rebuildTasks[i].el.classList.add('swarm-el-pending');
     }
 
-    // Place cursors cleanly around the viewport to kick off
+    // Place cursors cleanly inside safe viewport zone to kick off
     for (let i = 0; i < cursors.length; i++) {
       const c = cursors[i];
       c.task = null;
-      if (c.x < 0 || c.y < 0 || c.x > displayW || c.y > displayH) {
-        c.x = (displayW * (i + 1)) / (cursors.length + 1);
-        c.y = Math.min(displayH * 0.35, 220);
-      }
+      const spreadX = 40 + ((Math.max(40, displayW - 120) - 40) * (i + 0.5)) / cursors.length;
+      const defaultY = Math.min(displayH * 0.35, 220);
+      const safePos = clampSafeIdlePos(
+        (c.x < 40 || c.x > displayW - 120) ? spreadX : c.x,
+        (c.y < 90 || c.y > displayH - 110) ? defaultY : c.y
+      );
+      c.x = safePos.x;
+      c.y = safePos.y;
       c.el.style.opacity = '1';
       c.el.style.transform = 'translate3d(' + c.x.toFixed(1) + 'px, ' + c.y.toFixed(1) + 'px, 0)';
     }
@@ -841,9 +938,69 @@
     startLoop();
   }
 
+  function stepAutoTour(dt, activeCount) {
+    if (!autoTour || revealedCount >= rebuildTasks.length) return;
+
+    const viewH = window.innerHeight || displayH;
+    const maxScrollY = Math.max(0, document.documentElement.scrollHeight - viewH);
+    const curScrollY = window.scrollY || window.pageYOffset || 0;
+
+    if (autoTourTargetScrollY === null && activeCount === 0) {
+      const nextOffscreen = findNextOffscreenPendingTask();
+      const targetTask = nextOffscreen.below || nextOffscreen.above;
+      if (!targetTask) {
+        revealUnreachablePendingTasks();
+        return;
+      }
+      const rect = targetTask.el.getBoundingClientRect();
+      let goal = curScrollY + rect.top - viewH * 0.35;
+      goal = Math.max(0, Math.min(maxScrollY, goal));
+
+      if (Math.abs(goal - curScrollY) < 4) {
+        revealUnreachablePendingTasks();
+        return;
+      }
+      autoTourTargetScrollY = goal;
+      autoScrollStuckTime = 0;
+    }
+
+    if (autoTourTargetScrollY !== null) {
+      const diff = autoTourTargetScrollY - curScrollY;
+      if (Math.abs(diff) <= 3) {
+        autoTourTargetScrollY = null;
+        autoScrollStuckTime = 0;
+        return;
+      }
+      const maxStep = Math.max(4, 760 * speedMultiplier * dt);
+      const step = diff > 0 ? Math.min(diff, maxStep) : -Math.min(-diff, maxStep);
+      const prevY = curScrollY;
+      scrollStepInstant(step);
+      const afterY = window.scrollY || window.pageYOffset || 0;
+      if (Math.abs(afterY - prevY) < 0.5) {
+        autoScrollStuckTime += dt;
+        if (autoScrollStuckTime > 0.55) {
+          autoTourTargetScrollY = null;
+          autoScrollStuckTime = 0;
+          if (activeCount === 0 && !pickNextTaskForCursor()) {
+            revealUnreachablePendingTasks();
+          }
+        }
+      } else {
+        autoScrollStuckTime = 0;
+      }
+    }
+  }
+
   function updateRebuild(dt) {
     const scaledDt = dt * speedMultiplier;
     let activeCount = 0;
+    const pointerInView = hasPointer &&
+      mouseX >= 0 && mouseY >= 0 &&
+      mouseX <= displayW && mouseY <= displayH;
+    const idleCenter = clampSafeIdlePos(
+      pointerInView ? mouseX : displayW * 0.5,
+      pointerInView ? mouseY : displayH * 0.42
+    );
 
     for (let i = 0; i < cursors.length; i++) {
       const c = cursors[i];
@@ -855,13 +1012,20 @@
       }
 
       if (!c.task) {
-        // Idle hover near current spot while teammates finish
-        c.orbitAngle += 1.2 * dt;
-        const hx = Math.max(12, Math.min(displayW - 90, c.x + Math.cos(c.orbitAngle) * 14 * dt));
-        const hy = Math.max(12, Math.min(displayH - 40, c.y + Math.sin(c.orbitAngle) * 14 * dt));
-        c.x = hx;
-        c.y = hy;
-        c.el.style.opacity = '0.75';
+        // Idle orbit comfortably inside visible viewport (never pinned to bottom edge)
+        c.orbitAngle += c.orbitSpeed * 0.85 * dt;
+        const target = clampSafeIdlePos(
+          idleCenter.x + Math.cos(c.orbitAngle) * c.orbitRadius,
+          idleCenter.y + Math.sin(c.orbitAngle) * (c.orbitRadius * 0.72)
+        );
+        const lerp = 1 - Math.exp(-5.5 * dt);
+        const nextPos = clampSafeIdlePos(
+          c.x + (target.x - c.x) * lerp,
+          c.y + (target.y - c.y) * lerp
+        );
+        c.x = nextPos.x;
+        c.y = nextPos.y;
+        c.el.style.opacity = '0.82';
         c.el.style.transform = 'translate3d(' + c.x.toFixed(1) + 'px, ' + c.y.toFixed(1) + 'px, 0)';
         continue;
       }
@@ -869,15 +1033,18 @@
       activeCount++;
       const t = c.task;
       const rect = t.item.el.getBoundingClientRect();
-      const targetLeft = Math.max(4, Math.min(displayW - 20, rect.left));
-      const targetTop = rect.top;
+      const targetPos = clampCursorRender(rect.left, rect.top);
       t.elapsed += scaledDt;
 
       if (t.phase === 'fly') {
         const p = Math.min(1, t.elapsed / Math.max(0.05, t.flyDur));
         const ep = easeOutCubic(p);
-        c.x = t.startX + (targetLeft - t.startX) * ep;
-        c.y = t.startY + (targetTop - t.startY) * ep;
+        const flyPos = clampCursorRender(
+          t.startX + (targetPos.x - t.startX) * ep,
+          t.startY + (targetPos.y - t.startY) * ep
+        );
+        c.x = flyPos.x;
+        c.y = flyPos.y;
         c.el.style.opacity = '1';
         c.el.style.transform = 'translate3d(' + c.x.toFixed(1) + 'px, ' + c.y.toFixed(1) + 'px, 0)';
 
@@ -890,6 +1057,10 @@
         const p = Math.min(1, t.elapsed / Math.max(0.08, t.dragDur));
         const ep = easeInOutQuad(p);
         const ov = t.overlay;
+        ov.box.style.display = '';
+
+        let edgeX = 0;
+        let edgeY = 0;
 
         if (t.item.isText) {
           const curW = Math.max(18, rect.width * ep);
@@ -902,10 +1073,9 @@
             ov.highlightBar.style.width = Math.round(ep * 100) + '%';
           }
           ov.sizeTag.textContent = Math.round(curW) + ' × ' + Math.round(curH);
-          ov.hGuide.style.top = rect.top + 'px';
-          ov.vGuide.style.left = (rect.left + curW) + 'px';
-
-          c.x = rect.left + curW;
+          edgeX = rect.left + curW;
+          edgeY = rect.top;
+          c.x = edgeX;
           c.y = rect.top + curH * 0.5;
         } else {
           const curW = Math.max(14, rect.width * ep);
@@ -915,24 +1085,43 @@
           ov.box.style.width = curW + 'px';
           ov.box.style.height = curH + 'px';
           ov.sizeTag.textContent = Math.round(curW) + ' × ' + Math.round(curH);
-          ov.hGuide.style.top = (rect.top + curH) + 'px';
-          ov.vGuide.style.left = (rect.left + curW) + 'px';
-
-          c.x = rect.left + curW;
-          c.y = rect.top + curH;
+          edgeX = rect.left + curW;
+          edgeY = rect.top + curH;
+          c.x = edgeX;
+          c.y = edgeY;
         }
 
-        const clampedX = Math.max(4, Math.min(displayW - 24, c.x));
-        const clampedY = Math.max(4, Math.min(displayH - 24, c.y));
+        const edgeYInView = edgeY >= 0 && edgeY <= displayH;
+        const edgeXInView = edgeX >= 0 && edgeX <= displayW;
+        if (edgeYInView) {
+          ov.hGuide.style.display = '';
+          ov.hGuide.style.top = edgeY + 'px';
+        } else {
+          ov.hGuide.style.display = 'none';
+        }
+        if (edgeYInView && edgeXInView) {
+          ov.vGuide.style.display = '';
+          ov.vGuide.style.left = edgeX + 'px';
+        } else {
+          ov.vGuide.style.display = 'none';
+        }
+
+        const clamped = clampCursorRender(c.x, c.y);
         c.el.style.opacity = '1';
-        c.el.style.transform = 'translate3d(' + clampedX.toFixed(1) + 'px, ' + clampedY.toFixed(1) + 'px, 0)';
+        c.el.style.transform = 'translate3d(' + clamped.x.toFixed(1) + 'px, ' + clamped.y.toFixed(1) + 'px, 0)';
 
         if (p >= 1) {
+          c.x = clamped.x;
+          c.y = clamped.y;
           revealTaskElement(t.item);
           fadeAndRemoveOverlay(ov);
           c.task = null;
         }
       }
+    }
+
+    if (autoTour && revealedCount < rebuildTasks.length) {
+      stepAutoTour(dt, activeCount);
     }
 
     renderCanvasEffects(dt);
@@ -944,6 +1133,11 @@
         finishTimer = null;
         cleanupRebuildState();
       }, 750);
+    } else if (activeCount === 0 && revealedCount < rebuildTasks.length) {
+      updateHudStatus(
+        'Đã vẽ ' + revealedCount + '/' + rebuildTasks.length +
+        (autoTour ? ' • Đang tự cuộn ↓' : ' • Cuộn xuống ↓')
+      );
     }
   }
 
@@ -1084,11 +1278,24 @@
       playClickTick();
     });
   }
+  if (tourBtn) {
+    tourBtn.addEventListener('click', () => {
+      ensureAudioContext();
+      if (!isRebuilding) return;
+      setAutoTour(!autoTour);
+      playClickTick();
+    });
+  }
   if (stopBtn) {
     stopBtn.addEventListener('click', () => {
       stopRebuild();
     });
   }
+
+  window.addEventListener('scroll', () => {
+    if (!isRebuilding || document.hidden) return;
+    startLoop();
+  }, { passive: true });
 
   document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape' && isRebuilding) {
