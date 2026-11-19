@@ -220,10 +220,9 @@ const GalleryA1 = {
     const videos = this.container.querySelectorAll('.memories-a1-preview-video');
     if (!videos.length) return;
 
-    // Tối ưu chống lag: Trên mobile hoặc máy yếu hoặc bật Lite Mode, không tự phát video nền
-    const isLite = document.body.classList.contains('lite-mode');
+    // Tối ưu chống lag: Trên mobile hoặc máy yếu, không tự phát video nền
     const isMobile = window.innerWidth < 768 || (navigator.hardwareConcurrency && navigator.hardwareConcurrency < 4);
-    if (isLite || isMobile) {
+    if (isMobile) {
       videos.forEach(v => { try { v.pause(); } catch(e){} });
       return;
     }

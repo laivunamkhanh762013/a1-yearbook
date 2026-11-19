@@ -238,7 +238,6 @@
 
   function isAmbientBlocked() {
     return document.hidden ||
-      document.body.classList.contains('lite-mode') ||
       window.innerWidth < 768 ||
       isTouchOnlyDevice() ||
       Boolean(navigator.hardwareConcurrency && navigator.hardwareConcurrency < 4) ||
@@ -507,8 +506,7 @@
     'hero-eyebrow', 'hero-badge', 'hero-title', 'hero-subtitle', 'hero-sub',
     'special-video-badge', 'special-video-title',
     'memories-a1-title', 'section-title',
-    'polls-badge', 'polls-sub',
-    'guestbook-badge', 'guestbook-sub'
+    'polls-badge', 'polls-sub'
   ];
 
   const PRIORITY_SELECTORS = [
@@ -527,9 +525,6 @@
     '.section-title',
     '.polls-badge',
     '.polls-sub',
-    '.guestbook-badge',
-    '.guestbook-sub',
-    '.guestbook-form-card, .guestbook-form',
     '.discord-promo-card'
   ];
 
@@ -537,7 +532,6 @@
     { selector: '.memories-a1-item', cap: 12 },
     { selector: '.member-card', cap: 20 },
     { selector: '.poll-card', cap: 8 },
-    { selector: '.gb-card', cap: 8 },
     { selector: '.tl-enhanced-item', cap: 8 }
   ];
 
@@ -1235,22 +1229,6 @@
       startLoop();
     }
   });
-
-  if (typeof MutationObserver !== 'undefined') {
-    const bodyObserver = new MutationObserver(() => {
-      if (isRebuilding) return;
-      if (document.body.classList.contains('lite-mode')) {
-        hideCursorsAndClear();
-      } else if (!isAmbientBlocked() && hasPointer) {
-        if (ambientAlpha < 0.02) snapCursorsTo(mouseX, mouseY);
-        lastMoveTime = performance.now();
-        isAmbientActive = true;
-        targetAmbientAlpha = 1;
-        startLoop();
-      }
-    });
-    bodyObserver.observe(document.body, { attributes: true, attributeFilter: ['class'] });
-  }
 
   if (reducedMotionQuery && typeof reducedMotionQuery.addEventListener === 'function') {
     reducedMotionQuery.addEventListener('change', (e) => {

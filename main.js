@@ -409,9 +409,6 @@ observeReveals();
         members = data;
         studentMembers = members.slice(1);
         renderMembersGrid(members);
-        if (typeof window.populateGuestbookDropdown === 'function') {
-          window.populateGuestbookDropdown();
-        }
       }
     }
     if (tlRes && tlRes.ok) {
@@ -1086,7 +1083,7 @@ if (testerAvatar) {
 
   let lastTime = performance.now();
   function animate(now) {
-    if (isPaused || !isCanvasInView || document.body.classList.contains('lite-mode')) {
+    if (isPaused || !isCanvasInView) {
       animId = requestAnimationFrame(animate);
       return;
     }
@@ -1183,7 +1180,6 @@ if (testerAvatar) {
   let timeout;
   let rafId = null;
   document.addEventListener('mousemove', (e) => {
-    if (document.body.classList.contains('lite-mode')) return;
     if (rafId) return;
     rafId = requestAnimationFrame(() => {
       glow.style.transform = 'translate3d(' + e.clientX + 'px, ' + e.clientY + 'px, 0) translate(-50%, -50%)';
@@ -1400,7 +1396,7 @@ document.addEventListener('click', (e) => {
 
 // Attach subtle sound to buttons
 document.addEventListener('click', (e) => {
-  if (e.target.closest('button, .filter-pill, .poll-opt-btn, .gb-emoji-btn')) {
+  if (e.target.closest('button, .filter-pill, .poll-opt-btn')) {
     SoundEngine.playPop();
   }
 }, { passive: true });
@@ -1566,250 +1562,6 @@ document.addEventListener('click', (e) => {
   } catch(e) {}
 })();
 
-// ============================================================
-// 4. REALTIME GUESTBOOK ENGINE ("Lưu Bút Thanh Xuân 💌")
-// ============================================================
-(function initGuestbook() {
-  const wall = document.getElementById('guestbookWall');
-  const select = document.getElementById('gbSenderSelect');
-  const customInput = document.getElementById('gbCustomName');
-  const msgInput = document.getElementById('gbMessageInput');
-  const submitBtn = document.getElementById('gbSubmitBtn');
-  const avatarImg = document.getElementById('gbAvatarPreview');
-  const avatarBadge = document.getElementById('gbAvatarBadge');
-  const emojisWrap = document.getElementById('gbQuickEmojis');
-
-  if (!wall || !select || !msgInput || !submitBtn) return;
-
-  // Pre-seed default messages
-  const defaultMessages = [
-    {
-      id: 'msg_1',
-      author: 'Phạm Thúy An',
-      avatar: 'assets/PhamThuyAn.jpg',
-      text: 'Chúc đại gia đình A1 chúng mình luôn đoàn kết, học thật giỏi và giữ mãi những nụ cười đẹp nhất của tuổi học trò nhé! Mãi yêu A1 💖✨',
-      time: 'Vừa xong',
-      likes: 12
-    },
-    {
-      id: 'msg_2',
-      author: 'Lại Vũ Nam Khánh',
-      avatar: 'assets/LaiVuNamKhanh.jpg',
-      text: 'Mong cả lớp thi cử đỗ đạt hết, sau này 10 năm họp lớp ai cũng thành đạt và nhớ về những ngày tháng quậy banh nóc cùng nhau nhé haha! 💻🚀',
-      time: '1 giờ trước',
-      likes: 9
-    },
-    {
-      id: 'msg_3',
-      author: 'Nguyễn Thùy Linh (GVCN)',
-      avatar: 'assets/Teacher.jpg',
-      text: 'Cô chúc tập thể A1 luôn chăm ngoan, đoàn kết và cùng nhau tạo nên những năm tháng thanh xuân rực rỡ nhất dưới mái trường CVA! 🎓💐',
-      time: 'Hôm nay',
-      likes: 24
-    },
-    {
-      id: 'msg_4',
-      author: 'Trần Gia Linh (Lớp Trưởng)',
-      avatar: 'assets/TranGiaLinh.jpg',
-      text: 'Lớp trưởng chúc 7A1 năm nào cũng giật giải Nhất phong trào, thể thao và học tập nha! Mãi là số 1! 🌟💪',
-      time: 'Hôm qua',
-      likes: 15
-    }
-  ];
-
-  function getLocalMessages() {
-    try {
-      const data = localStorage.getItem('a1_guestbook_msgs');
-      if (data) return JSON.parse(data);
-    } catch(e) {}
-    return defaultMessages;
-  }
-
-  function saveLocalMessages(msgs) {
-    try {
-      localStorage.setItem('a1_guestbook_msgs', JSON.stringify(msgs));
-    } catch(e) {}
-  }
-
-  let messages = getLocalMessages();
-
-  // Populate sender dropdown from members
-  function populateDropdown() {
-    window.populateGuestbookDropdown = populateDropdown;
-    const defaultOpt = select.firstElementChild;
-    const guestOpt = select.lastElementChild;
-    select.innerHTML = '';
-    select.appendChild(defaultOpt);
-
-    members.forEach(m => {
-      const opt = document.createElement('option');
-      opt.value = m.name;
-      opt.textContent = m.name + (m.nick && m.nick !== '...' ? ` (${m.nick})` : '');
-      opt.dataset.img = getImgUrl(m.img);
-      select.appendChild(opt);
-    });
-
-    select.appendChild(guestOpt);
-  }
-  populateDropdown();
-
-  // On dropdown change
-  select.addEventListener('change', () => {
-    const val = select.value;
-    if (val === 'guest') {
-      if (customInput) customInput.style.display = 'block';
-      if (avatarImg) avatarImg.src = 'assets/Logolop.jpeg';
-      if (avatarBadge) avatarBadge.textContent = 'Khách';
-    } else {
-      if (customInput) customInput.style.display = 'none';
-      const selectedOpt = select.options[select.selectedIndex];
-      const imgSrc = selectedOpt?.dataset?.img || 'assets/Logolop.jpeg';
-      if (avatarImg) avatarImg.src = imgSrc;
-      if (avatarBadge) avatarBadge.textContent = 'A1';
-    }
-  });
-
-  // Quick emojis
-  if (emojisWrap) {
-    emojisWrap.addEventListener('click', (e) => {
-      const btn = e.target.closest('.gb-emoji-btn');
-      if (!btn) return;
-      msgInput.value += ' ' + btn.dataset.emoji + ' ';
-      msgInput.focus();
-    });
-  }
-
-  // Render wall
-  function renderWall() {
-    wall.innerHTML = '';
-    messages.forEach(msg => {
-      const card = document.createElement('div');
-      card.className = 'gb-card reveal';
-      const isLiked = localStorage.getItem('a1_gb_liked_' + msg.id);
-
-      card.innerHTML = `
-        <div>
-          <div class="gb-card-top">
-            <img src="${msg.avatar || 'assets/Logolop.jpeg'}" onerror="this.src='assets/Logolop.jpeg'" alt="${msg.author}" class="gb-card-avatar">
-            <div>
-              <div class="gb-card-author">${msg.author}</div>
-              <div class="gb-card-time">${msg.time}</div>
-            </div>
-          </div>
-          <div class="gb-card-text" style="margin-top:12px;">${msg.text}</div>
-        </div>
-        <div class="gb-card-bottom">
-          <button type="button" class="gb-like-btn ${isLiked ? 'liked' : ''}" data-id="${msg.id}">
-            <span>${isLiked ? '❤️' : '🤍'}</span>
-            <span class="like-count">${msg.likes || 0}</span>
-          </button>
-        </div>
-      `;
-      wall.appendChild(card);
-    });
-    if (typeof observeReveals === 'function') observeReveals();
-  }
-  renderWall();
-
-  // Handle Likes
-  wall.addEventListener('click', (e) => {
-    const btn = e.target.closest('.gb-like-btn');
-    if (!btn) return;
-    const msgId = btn.dataset.id;
-    const msg = messages.find(m => m.id === msgId);
-    if (!msg) return;
-
-    const likedKey = 'a1_gb_liked_' + msgId;
-    const isLiked = localStorage.getItem(likedKey);
-
-    if (isLiked) {
-      msg.likes = Math.max(0, (msg.likes || 1) - 1);
-      localStorage.removeItem(likedKey);
-    } else {
-      msg.likes = (msg.likes || 0) + 1;
-      localStorage.setItem(likedKey, 'true');
-      SoundEngine.playDing();
-    }
-
-    saveLocalMessages(messages);
-    renderWall();
-
-    // Sync like to Firebase
-    try {
-      if (typeof firebase !== 'undefined' && firebase.database) {
-        firebase.database().ref(`guestbook/${msgId}/likes`).transaction(curr => Math.max(0, (curr || 0) + (isLiked ? -1 : 1)));
-      }
-    } catch(err) {}
-  });
-
-  // Handle Submit
-  submitBtn.addEventListener('click', () => {
-    const val = select.value;
-    const custom = customInput?.value?.trim() || '';
-    const text = msgInput.value.trim();
-
-    if (!val && !custom) {
-      alert('Vui lòng chọn tên của bạn trong lớp hoặc nhập tên khách!');
-      select.focus();
-      return;
-    }
-    if (!text) {
-      alert('Vui lòng nhập nội dung lưu bút!');
-      msgInput.focus();
-      return;
-    }
-
-    let author = val;
-    let avatar = 'assets/Logolop.jpeg';
-    if (val === 'guest') {
-      author = custom || 'Khách ghé thăm ✨';
-    } else {
-      const selectedOpt = select.options[select.selectedIndex];
-      avatar = selectedOpt?.dataset?.img || 'assets/Logolop.jpeg';
-    }
-
-    const newMsg = {
-      id: 'msg_' + Date.now(),
-      author: author,
-      avatar: avatar,
-      text: text,
-      time: 'Vừa xong',
-      likes: 1,
-      timestamp: Date.now()
-    };
-
-    messages.unshift(newMsg);
-    saveLocalMessages(messages);
-    renderWall();
-
-    // Reset input
-    msgInput.value = '';
-    SoundEngine.playSparkle();
-    if (typeof spawnConfetti === 'function') spawnConfetti(50);
-
-    // Sync to Firebase
-    try {
-      if (typeof firebase !== 'undefined' && firebase.database) {
-        firebase.database().ref('guestbook/' + newMsg.id).set(newMsg);
-      }
-    } catch(err) {}
-  });
-
-  // Listen for realtime Firebase messages
-  try {
-    if (typeof firebase !== 'undefined' && firebase.database) {
-      firebase.database().ref('guestbook').limitToLast(20).on('child_added', (snap) => {
-        const val = snap.val();
-        if (val && val.id && !messages.some(m => m.id === val.id)) {
-          messages.unshift(val);
-          saveLocalMessages(messages);
-          renderWall();
-        }
-      });
-    }
-  } catch(err) {}
-})();
-
 // ====== MUTUAL PAUSE FOR FEATURED VIDEOS ======
 (function setupFeaturedVideos() {
   const v1 = document.getElementById('featuredA1Video1');
@@ -1818,51 +1570,5 @@ document.addEventListener('click', (e) => {
     v1.addEventListener('play', () => { try { v2.pause(); } catch(e){} });
     v2.addEventListener('play', () => { try { v1.pause(); } catch(e){} });
   }
-})();
-
-// ====== LITE MODE / CHẾ ĐỘ SIÊU MƯỢT ======
-(function initLiteMode() {
-  const btn = document.getElementById('perfModeBtn');
-  const mBtn = document.getElementById('mobilePerfModeBtn');
-  
-  function applyMode(enable) {
-    document.body.classList.toggle('lite-mode', enable);
-    if (btn) {
-      btn.classList.toggle('active', enable);
-      btn.innerHTML = enable ? '⚡ Đang bật mượt' : '⚡ Siêu mượt';
-    }
-    if (mBtn) {
-      mBtn.classList.toggle('active', enable);
-      mBtn.innerHTML = enable ? '⚡ Đang bật chế độ mượt' : '⚡ Bật chế độ mượt (Giảm lag)';
-    }
-    try {
-      localStorage.setItem('a1_lite_mode', enable ? '1' : '0');
-    } catch(e){}
-    // Tạm dừng video preview nếu bật lite mode
-    if (enable) {
-      document.querySelectorAll('.memories-a1-preview-video').forEach(v => {
-        try { v.pause(); } catch(err){}
-      });
-    }
-  }
-
-  // Tự động kiểm tra cấu hình thiết bị: nếu yếu thì mặc định bật chế độ mượt
-  let saved = null;
-  try { saved = localStorage.getItem('a1_lite_mode'); } catch(e){}
-  
-  const shouldAutoLite = (navigator.hardwareConcurrency && navigator.hardwareConcurrency < 4) ||
-                         (navigator.deviceMemory && navigator.deviceMemory < 4);
-
-  if (saved === '1' || (saved === null && shouldAutoLite)) {
-    applyMode(true);
-  }
-
-  const toggle = () => {
-    const isNow = !document.body.classList.contains('lite-mode');
-    applyMode(isNow);
-  };
-
-  if (btn) btn.addEventListener('click', toggle);
-  if (mBtn) mBtn.addEventListener('click', toggle);
 })();
 
