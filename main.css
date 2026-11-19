@@ -251,7 +251,6 @@ body > *::before {
 
 .figma-cursor svg {
   display: block;
-  filter: drop-shadow(0 2px 5px rgba(0, 0, 0, 0.45));
 }
 
 .figma-cursor-badge {
