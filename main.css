@@ -1720,7 +1720,6 @@ img[loading="lazy"] { background: rgba(255,255,255,0.015); }
   .navbar-center     { gap: 8px; }
   .navbar-avatar     { width: 36px; height: 36px; }
   .navbar-menu a     { padding: 6px 9px; font-size: 12px; }
-  .perf-mode-btn,
   .swarm-rebuild-btn { padding: 5px 9px; font-size: 11.5px; }
 }
 @media (max-width: 1240px) {
@@ -2385,7 +2384,7 @@ body::before {
 
 
 /* ============================================================
-   UPGRADE FEATURES: FILTER PILLS, POLLS, GUESTBOOK, AUDIO
+   UPGRADE FEATURES: FILTER PILLS, POLLS, AUDIO
    ============================================================ */
 
 /* ── 1. FILTER PILLS ── */
@@ -2534,242 +2533,7 @@ body::before {
   color: #00f5d4;
 }
 
-/* ── 3. GUESTBOOK / LƯU BÚT ── */
-.guestbook-section {
-  max-width: 1100px;
-  margin: 90px auto;
-  padding: 0 20px;
-}
-.guestbook-header {
-  text-align: center;
-  margin-bottom: 36px;
-}
-.guestbook-badge {
-  display: inline-block;
-  background: rgba(244, 114, 182, 0.15);
-  border: 1px solid rgba(244, 114, 182, 0.35);
-  color: #f472b6;
-  font-size: 11px;
-  font-weight: 800;
-  letter-spacing: 1.5px;
-  padding: 4px 14px;
-  border-radius: 999px;
-  margin-bottom: 10px;
-}
-.guestbook-sub {
-  color: var(--muted, #7b88a8);
-  font-size: 15px;
-  margin-top: 6px;
-}
-.guestbook-container {
-  display: flex;
-  flex-direction: column;
-  gap: 36px;
-}
-.guestbook-form-card {
-  background: rgba(255, 255, 255, 0.04);
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  border-radius: 20px;
-  padding: 24px;
-  backdrop-filter: blur(16px);
-  display: flex;
-  gap: 20px;
-  align-items: flex-start;
-  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.4);
-}
-@media (max-width: 640px) {
-  .guestbook-form-card { flex-direction: column; align-items: center; }
-}
-.gb-form-avatar-box {
-  position: relative;
-  width: 64px;
-  height: 64px;
-  flex-shrink: 0;
-}
-.gb-avatar-img {
-  width: 100%;
-  height: 100%;
-  border-radius: 50%;
-  object-fit: cover;
-  border: 2px solid #00f5d4;
-  box-shadow: 0 0 14px rgba(0, 245, 212, 0.35);
-}
-.gb-avatar-badge {
-  position: absolute;
-  bottom: -2px;
-  right: -2px;
-  background: #7c3aed;
-  color: #fff;
-  font-size: 9px;
-  font-weight: 800;
-  padding: 2px 5px;
-  border-radius: 6px;
-}
-.gb-form-body {
-  flex: 1;
-  width: 100%;
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-}
-.gb-form-row {
-  display: flex;
-  gap: 10px;
-  flex-wrap: wrap;
-}
-.gb-select, .gb-input {
-  background: rgba(10, 10, 24, 0.8);
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  color: #f0f4ff;
-  font-family: inherit;
-  font-size: 13.5px;
-  padding: 10px 14px;
-  border-radius: 10px;
-  outline: none;
-  flex: 1;
-  min-width: 200px;
-  transition: border-color 0.2s ease;
-}
-.gb-select:focus, .gb-input:focus, .gb-textarea:focus {
-  border-color: #00f5d4;
-  box-shadow: 0 0 12px rgba(0, 245, 212, 0.2);
-}
-.gb-textarea {
-  background: rgba(10, 10, 24, 0.8);
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  color: #f0f4ff;
-  font-family: inherit;
-  font-size: 14px;
-  padding: 12px 14px;
-  border-radius: 12px;
-  outline: none;
-  min-height: 85px;
-  resize: vertical;
-  line-height: 1.5;
-}
-.gb-form-footer {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 12px;
-}
-.gb-quick-emojis {
-  display: flex;
-  gap: 6px;
-}
-.gb-emoji-btn {
-  background: rgba(255, 255, 255, 0.05);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  border-radius: 8px;
-  font-size: 16px;
-  padding: 4px 8px;
-  cursor: pointer;
-  transition: transform 0.15s ease;
-}
-.gb-emoji-btn:hover {
-  transform: scale(1.25);
-  background: rgba(255, 255, 255, 0.12);
-}
-.gb-submit-btn {
-  background: linear-gradient(135deg, #00f5d4 0%, #7c3aed 100%);
-  border: none;
-  color: #03030c;
-  font-family: inherit;
-  font-weight: 700;
-  font-size: 14px;
-  padding: 10px 22px;
-  border-radius: 999px;
-  cursor: pointer;
-  transition: all 0.25s ease;
-  box-shadow: 0 4px 18px rgba(0, 245, 212, 0.3);
-}
-.gb-submit-btn:hover {
-  transform: translateY(-2px) scale(1.03);
-  box-shadow: 0 8px 25px rgba(0, 245, 212, 0.45);
-}
-
-.guestbook-wall {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
-  gap: 20px;
-}
-.gb-card {
-  background: rgba(255, 255, 255, 0.035);
-  border: 1px solid rgba(255, 255, 255, 0.07);
-  border-radius: 18px;
-  padding: 20px;
-  backdrop-filter: blur(12px);
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  gap: 14px;
-  transition: transform 0.25s ease, border-color 0.25s ease;
-}
-.gb-card:hover {
-  transform: translateY(-3px);
-  border-color: rgba(244, 114, 182, 0.3);
-}
-.gb-card-top {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
-.gb-card-avatar {
-  width: 44px;
-  height: 44px;
-  border-radius: 50%;
-  object-fit: cover;
-  border: 1.5px solid rgba(0, 245, 212, 0.6);
-}
-.gb-card-author {
-  font-size: 14.5px;
-  font-weight: 700;
-  color: #f0f4ff;
-}
-.gb-card-time {
-  font-size: 11.5px;
-  color: var(--muted, #7b88a8);
-}
-.gb-card-text {
-  font-size: 14px;
-  line-height: 1.6;
-  color: #e2e8f0;
-  white-space: pre-wrap;
-  word-break: break-word;
-}
-.gb-card-bottom {
-  display: flex;
-  justify-content: flex-end;
-  align-items: center;
-  padding-top: 8px;
-  border-top: 1px solid rgba(255, 255, 255, 0.05);
-}
-.gb-like-btn {
-  background: transparent;
-  border: none;
-  color: var(--muted, #7b88a8);
-  font-family: inherit;
-  font-size: 12.5px;
-  font-weight: 600;
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  padding: 4px 8px;
-  border-radius: 6px;
-  transition: all 0.2s ease;
-}
-.gb-like-btn:hover {
-  color: #f472b6;
-  background: rgba(244, 114, 182, 0.1);
-  transform: scale(1.1);
-}
-.gb-like-btn.liked {
-  color: #f472b6;
-}
-
-/* ── 4. FLOATING AUDIO CONTROLLER ── */
+/* ── 3. FLOATING AUDIO CONTROLLER ── */
 .audio-controller {
   position: fixed;
   bottom: 24px;
@@ -2840,55 +2604,13 @@ body::before {
 }
 
 /* ========================================================
-   ⚡ PERFORMANCE OPTIMIZATIONS & LITE MODE (GIẢM LAG) ⚡
+   ⚡ PERFORMANCE OPTIMIZATIONS & SWARM REBUILD ⚡
    ======================================================== */
 
 /* Bỏ qua dựng layout các phần tử ngoài màn hình để cuộn siêu mượt */
 .member-card, .memories-a1-item, .tl-enhanced-item {
   content-visibility: auto;
   contain-intrinsic-size: auto 320px;
-}
-
-/* Nút bật/tắt chế độ mượt */
-.perf-mode-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  background: rgba(0, 245, 212, 0.08);
-  color: #00f5d4;
-  border: 1px solid rgba(0, 245, 212, 0.3);
-  border-radius: 999px;
-  padding: 6px 11px;
-  font-size: 12px;
-  font-weight: 700;
-  cursor: pointer;
-  transition: all 0.25s ease;
-  font-family: inherit;
-  outline: none;
-  user-select: none;
-  white-space: nowrap;
-  flex-shrink: 0;
-}
-.perf-mode-btn:hover {
-  background: rgba(0, 245, 212, 0.2);
-  transform: translateY(-1px);
-  box-shadow: 0 4px 14px rgba(0,245,212,0.25);
-}
-.perf-mode-btn:active {
-  transform: scale(0.96);
-}
-.perf-mode-btn.active {
-  background: #00f5d4;
-  color: #03030c;
-  border-color: #00f5d4;
-  box-shadow: 0 0 16px rgba(0,245,212,0.4);
-}
-.perf-mode-btn.mobile-perf-btn {
-  margin: 14px auto 0;
-  width: calc(100% - 32px);
-  justify-content: center;
-  padding: 12px;
-  font-size: 14px;
 }
 
 /* Nút kích hoạt Figma Swarm Rebuild */
@@ -2935,52 +2657,6 @@ body::before {
   justify-content: center;
   padding: 12px;
   font-size: 14px;
-}
-
-/* ⚡ CHẾ ĐỘ SIÊU MƯỢT (LITE MODE): Giảm 90% tải GPU/CPU ⚡ */
-body.lite-mode {
-  background: #04040e !important;
-}
-body.lite-mode #particleCanvas,
-body.lite-mode #starCanvas,
-body.lite-mode .cursor-glow,
-body.lite-mode .swarm-cursor-canvas,
-body.lite-mode:not(.swarm-rebuilding) .figma-swarm-layer,
-body.lite-mode .load-particle {
-  display: none !important;
-}
-body.lite-mode *,
-body.lite-mode *::before,
-body.lite-mode *::after {
-  backdrop-filter: none !important;
-  -webkit-backdrop-filter: none !important;
-  box-shadow: none !important;
-  text-shadow: none !important;
-  animation-duration: 0.001ms !important;
-  animation-iteration-count: 1 !important;
-  transition-duration: 0.15s !important;
-}
-body.lite-mode .navbar {
-  background: rgba(8, 8, 20, 0.96) !important;
-  border-bottom: 1px solid rgba(255,255,255,0.12) !important;
-}
-body.lite-mode .hero-title {
-  animation: none !important;
-  background: #ffffff !important;
-  -webkit-background-clip: text !important;
-  -webkit-text-fill-color: transparent !important;
-}
-body.lite-mode .countdown-box,
-body.lite-mode .random-box,
-body.lite-mode .member-card,
-body.lite-mode .profile-inner,
-body.lite-mode .special-video-card,
-body.lite-mode .tl-enhanced-card,
-body.lite-mode .poll-card,
-body.lite-mode .guestbook-form,
-body.lite-mode .gb-card {
-  background: rgba(14, 14, 28, 0.95) !important;
-  border: 1px solid rgba(255, 255, 255, 0.1) !important;
 }
 
 /* Tôn trọng cài đặt giảm chuyển động của hệ điều hành */

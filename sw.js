@@ -1,5 +1,5 @@
 // Service Worker for Kỷ Yếu A1 Digital Yearbook
-const CACHE_NAME = 'a1-yearbook-v3';
+const CACHE_NAME = 'a1-yearbook-v4';
 
 const PRECACHE_URLS = [
   './',

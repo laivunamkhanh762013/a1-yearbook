@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#03030c">
-<meta name="description" content="Trang kỷ yếu số lưu giữ kỷ niệm, danh sách thành viên, mốc thời gian và lưu bút tập thể lớp 7A1 THCS Chu Văn An.">
+<meta name="description" content="Trang kỷ yếu số lưu giữ kỷ niệm, danh sách thành viên, bình chọn và mốc thời gian tập thể lớp 7A1 THCS Chu Văn An.">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Kỷ Yếu A1 - THCS Chu Văn An (2024 - 2028)">
 <meta property="og:description" content="Trang kỷ yếu số lưu giữ những khoảnh khắc, kỷ niệm và tình bạn của tập thể lớp 7A1 THCS Chu Văn An.">
@@ -16,8 +16,8 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Baloo+2:wght@700;800&display=swap" rel="stylesheet">
 
-<link rel="stylesheet" href="gallery.css?v=3">
-<link rel="stylesheet" href="main.css?v=3">
+<link rel="stylesheet" href="gallery.css?v=4">
+<link rel="stylesheet" href="main.css?v=4">
 <script>
   // Chặn truy cập trái phép nếu chưa login qua index.html (cho phép file:/// và localhost để preview thuận tiện)
   if (sessionStorage.getItem('a1_authenticated') !== 'true') {
@@ -96,9 +96,7 @@
     <a href="#memories">Khoảnh khắc</a>
     <a href="#members">Thành viên</a>
     <a href="#polls">Bình chọn</a>
-    <a href="#guestbook">Lưu bút</a>
     <a href="#timeline">Timeline</a>
-    <button type="button" class="perf-mode-btn" id="perfModeBtn" title="Bật/Tắt chế độ mượt mà, giảm giật lag">⚡ Siêu mượt</button>
     <button type="button" class="swarm-rebuild-btn" id="swarmRebuildBtn" title="Xem đàn con trỏ Figma vẽ lại trang kỷ yếu">🎨 Swarm Rebuild</button>
   </div>
   <button class="hamburger-btn" id="hamburgerBtn" aria-label="Mở menu điều hướng" aria-expanded="false" aria-controls="mobileOverlay">
@@ -113,9 +111,7 @@
   <a href="#memories" data-close-overlay>📸 Khoảnh khắc</a>
   <a href="#members" data-close-overlay>👥 Thành viên</a>
   <a href="#polls" data-close-overlay>🏆 Bình chọn</a>
-  <a href="#guestbook" data-close-overlay>✍️ Lưu bút</a>
   <a href="#timeline" data-close-overlay>📅 Timeline</a>
-  <button type="button" class="perf-mode-btn mobile-perf-btn" id="mobilePerfModeBtn">⚡ Bật chế độ mượt (Giảm lag)</button>
   <button type="button" class="swarm-rebuild-btn mobile-swarm-btn" id="mobileSwarmRebuildBtn" data-close-overlay>🎨 Chạy Swarm Rebuild</button>
 </div>
 
@@ -132,10 +128,6 @@
   <a href="#polls">
     <span class="nav-icon">🏆</span>
     <span>Bình chọn</span>
-  </a>
-  <a href="#guestbook">
-    <span class="nav-icon">✍️</span>
-    <span>Lưu bút</span>
   </a>
   <a href="#timeline">
     <span class="nav-icon">📅</span>
@@ -326,51 +318,6 @@
   </div>
 </section>
 
-<!-- GUESTBOOK / LƯU BÚT -->
-<section id="guestbook" class="guestbook-section reveal" aria-labelledby="guestbookTitle">
-  <div class="guestbook-header">
-    <div class="guestbook-badge">✍️ LƯU BÚT THANH XUÂN</div>
-    <h2 class="section-title" id="guestbookTitle">Hòm thư kỷ niệm A1 💌</h2>
-    <p class="guestbook-sub">Để lại vài dòng nhắn nhủ, kỷ niệm hài hước hay lời chúc gửi gắm tới cả tập thể A1!</p>
-  </div>
-
-  <div class="guestbook-container">
-    <div class="guestbook-form-card">
-      <div class="gb-form-avatar-box">
-        <img id="gbAvatarPreview" src="assets/Logolop.jpeg" alt="Avatar tác giả" class="gb-avatar-img">
-        <span class="gb-avatar-badge" id="gbAvatarBadge">A1</span>
-      </div>
-      <div class="gb-form-body">
-        <div class="gb-form-row">
-          <select id="gbSenderSelect" class="gb-select" aria-label="Bạn là ai trong lớp">
-            <option value="">-- Chọn tên bạn trong lớp --</option>
-            <option value="guest">✨ Bạn bè / Khách ghé thăm</option>
-          </select>
-          <input type="text" id="gbCustomName" class="gb-input" placeholder="Nhập tên của bạn..." style="display:none;" maxlength="30">
-        </div>
-        <textarea id="gbMessageInput" class="gb-textarea" placeholder="Viết dòng lưu bút thân thương gửi tới A1..." maxlength="280"></textarea>
-        <div class="gb-form-footer">
-          <div class="gb-quick-emojis" id="gbQuickEmojis">
-            <button type="button" class="gb-emoji-btn" data-emoji="💖">💖</button>
-            <button type="button" class="gb-emoji-btn" data-emoji="✨">✨</button>
-            <button type="button" class="gb-emoji-btn" data-emoji="🎉">🎉</button>
-            <button type="button" class="gb-emoji-btn" data-emoji="🔥">🔥</button>
-            <button type="button" class="gb-emoji-btn" data-emoji="🎓">🎓</button>
-            <button type="button" class="gb-emoji-btn" data-emoji="💫">💫</button>
-          </div>
-          <button type="button" class="gb-submit-btn" id="gbSubmitBtn">
-            <span>💌 Gửi lưu bút</span>
-          </button>
-        </div>
-      </div>
-    </div>
-
-    <div class="guestbook-wall" id="guestbookWall">
-      <!-- Live messages wall -->
-    </div>
-  </div>
-</section>
-
 <!-- TIMELINE -->
 <section id="timeline" aria-labelledby="timelineTitle">
   <h2 class="section-title" id="timelineTitle">Dòng thời gian lớp A1</h2>
@@ -486,9 +433,9 @@
 
 <script src="https://www.gstatic.com/firebasejs/10.13.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.13.0/firebase-database-compat.js"></script>
-<script src="main.js?v=3"></script>
-<script src="swarm-cursors.js?v=3"></script>
-<script src="gallery.js?v=3"></script>
+<script src="main.js?v=4"></script>
+<script src="swarm-cursors.js?v=4"></script>
+<script src="gallery.js?v=4"></script>
 
 
 <script>
