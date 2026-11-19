@@ -1,6 +1,6 @@
 /**
  * swarm-cursors.js — Figma Multiplayer Swarm Cursors & Interactive Swarm Rebuild
- * Mode A: Ambient Multiplayer Figma Cursor Swarm (7 A1 classmate cursors + canvas stardust)
+ * Mode A: Ambient Multiplayer Figma Cursor Swarm (5 A1 classmate cursors + canvas stardust)
  * Mode B: Interactive "Swarm Rebuild" (viewport-prioritized wireframe drawing + Web Audio)
  */
 (function initFigmaSwarmCursors() {
@@ -23,9 +23,7 @@
     { name: 'Nam Khánh', color: '#8b5cf6', rgb: '139, 92, 246' },
     { name: 'Gia Linh',  color: '#f43f8e', rgb: '244, 63, 142' },
     { name: 'Thùy Chi',  color: '#f59e0b', rgb: '245, 158, 11' },
-    { name: 'Cô Linh',   color: '#38bdf8', rgb: '56, 189, 248' },
-    { name: 'Phúc Hưng', color: '#4ade80', rgb: '74, 222, 128' },
-    { name: 'Bảo Châu',  color: '#fb7185', rgb: '251, 113, 133' }
+    { name: 'Cô Linh',   color: '#38bdf8', rgb: '56, 189, 248' }
   ];
 
   const E_MAJOR_PENTATONIC = [329.63, 369.99, 415.30, 493.88, 554.37, 659.25];
@@ -66,7 +64,6 @@
     svg.setAttribute('fill', 'none');
     svg.setAttribute('aria-hidden', 'true');
     svg.style.display = 'block';
-    svg.style.filter = 'drop-shadow(0 2px 5px rgba(0, 0, 0, 0.45))';
 
     const path = document.createElementNS(svgNS, 'path');
     path.setAttribute('d', 'M2.5 2.5L9.8 20.5L13.1 13.2L20.5 9.8L2.5 2.5Z');
@@ -80,7 +77,7 @@
     badge.className = 'figma-cursor-badge';
     badge.textContent = agent.name;
     badge.style.backgroundColor = agent.color;
-    badge.style.boxShadow = '0 3px 10px rgba(' + agent.rgb + ', 0.42)';
+    badge.style.boxShadow = '0 1px 4px rgba(' + agent.rgb + ', 0.25)';
     badge.style.textShadow = '0 1px 2px rgba(0, 0, 0, 0.45)';
 
     root.appendChild(svg);
@@ -112,7 +109,8 @@
   // ====== CANVAS STARDUST STATE ======
   let displayW = window.innerWidth;
   let displayH = window.innerHeight;
-  let dpr = Math.min(window.devicePixelRatio || 1, 2);
+  let dpr = 1;
+  let canvasDirty = false;
   const trailDots = [];
   const ripples = [];
   let rippleColorIdx = 0;
@@ -249,6 +247,7 @@
     if (!ctx) return;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.clearRect(0, 0, displayW, displayH);
+    canvasDirty = false;
   }
 
   function resizeCanvas() {
@@ -261,12 +260,13 @@
       ripples.length = 0;
       return;
     }
-    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    dpr = 1;
     canvas.width = Math.floor(displayW * dpr);
     canvas.height = Math.floor(displayH * dpr);
     canvas.style.width = displayW + 'px';
     canvas.style.height = displayH + 'px';
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    canvasDirty = false;
   }
 
   function emitTrailDot(x, y, rgb, size) {
@@ -284,14 +284,26 @@
 
   function renderCanvasEffects(dt) {
     if (!ctx) return;
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    ctx.clearRect(0, 0, displayW, displayH);
 
     if (isAmbientBlocked() && !isRebuilding) {
       trailDots.length = 0;
       ripples.length = 0;
+      if (canvasDirty) {
+        clearCanvas();
+      }
       return;
     }
+
+    if (trailDots.length === 0 && ripples.length === 0) {
+      if (canvasDirty) {
+        clearCanvas();
+      }
+      return;
+    }
+
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, displayW, displayH);
+    let drewAnything = false;
 
     for (let i = trailDots.length - 1; i >= 0; i--) {
       const d = trailDots[i];
@@ -307,6 +319,7 @@
       ctx.arc(d.x, d.y, d.r * (0.5 + p * 0.5), 0, Math.PI * 2);
       ctx.fillStyle = 'rgba(' + d.rgb + ', ' + alpha.toFixed(3) + ')';
       ctx.fill();
+      drewAnything = true;
     }
 
     for (let i = ripples.length - 1; i >= 0; i--) {
@@ -324,7 +337,10 @@
       ctx.lineWidth = 1.6 * (1 - p * 0.55);
       ctx.stroke();
       rp.r = 6 + (rp.maxR - 6) * (1 - Math.pow(1 - p, 2));
+      drewAnything = true;
     }
+
+    canvasDirty = drewAnything;
   }
 
   // ====== LOOP CONTROL ======

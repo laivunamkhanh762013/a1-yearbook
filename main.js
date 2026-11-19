@@ -947,19 +947,19 @@ if (testerAvatar) {
   let stars = [];
   let mouseX = -1000, mouseY = -1000;
   let animId = null;
-  const PARTICLE_COUNT = 20;
-  const STAR_COUNT = 35;
-  const CONNECT_DIST = 95;
-  const MOUSE_CONNECT_DIST = 130;
+  const PARTICLE_COUNT = 14;
+  const STAR_COUNT = 22;
+  const CONNECT_DIST = 90;
+  const MOUSE_CONNECT_DIST = 110;
   const STAR_COLORS = ['#00f5d4','#8b5cf6','#f43f8e','#f59e0b','#ffffff'];
-  let dpr = Math.min(window.devicePixelRatio || 1, 2);
+  let dpr = 1;
   let displayW = window.innerWidth;
   let displayH = window.innerHeight;
 
   function resize() {
     displayW = window.innerWidth;
     displayH = window.innerHeight;
-    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    dpr = 1;
     canvas.width = displayW * dpr;
     canvas.height = displayH * dpr;
     canvas.style.width = displayW + 'px';
@@ -1075,18 +1075,27 @@ if (testerAvatar) {
 
   let isPaused = false;
   let isCanvasInView = true;
+  let isScrolling = false;
+  let scrollEndTimer = null;
   if ('IntersectionObserver' in window) {
     new IntersectionObserver(entries => {
       entries.forEach(e => { isCanvasInView = e.isIntersecting; });
     }, { threshold: 0.05 }).observe(canvas);
   }
 
+  let lastFrameTime = 0;
   let lastTime = performance.now();
   function animate(now) {
-    if (isPaused || !isCanvasInView) {
+    if (isPaused || !isCanvasInView || isScrolling || document.body.classList.contains('swarm-rebuilding')) {
+      lastTime = now;
       animId = requestAnimationFrame(animate);
       return;
     }
+    if (now - lastFrameTime < 33) {
+      animId = requestAnimationFrame(animate);
+      return;
+    }
+    lastFrameTime = now;
     const dt = Math.min((now - lastTime) / 1000, 0.1);
     lastTime = now;
 
@@ -1100,6 +1109,15 @@ if (testerAvatar) {
     animId = requestAnimationFrame(animate);
   }
 
+  window.addEventListener('scroll', () => {
+    isScrolling = true;
+    clearTimeout(scrollEndTimer);
+    scrollEndTimer = setTimeout(() => {
+      isScrolling = false;
+      lastTime = performance.now();
+    }, 220);
+  }, { passive: true });
+
   document.addEventListener('visibilitychange', () => {
     isPaused = document.hidden;
     if (!isPaused) lastTime = performance.now();
@@ -1112,38 +1130,6 @@ if (testerAvatar) {
 
   resize();
   animId = requestAnimationFrame(animate);
-})();
-
-// ====== 3D TILT (desktop only - bỏ qua trên máy yếu để mượt) ======
-(function(){
-  if ('ontouchstart' in window || (navigator.hardwareConcurrency && navigator.hardwareConcurrency < 4)) return;
-  const cards = document.querySelectorAll('.member-card');
-  if (!cards.length) return;
-  cards.forEach(card => {
-    let rafId = null;
-    card.addEventListener('mousemove', (e) => {
-      if (rafId) cancelAnimationFrame(rafId);
-      rafId = requestAnimationFrame(() => {
-        const rect = card.getBoundingClientRect();
-        const x = e.clientX - rect.left;
-        const y = e.clientY - rect.top;
-        const centerX = rect.width / 2;
-        const centerY = rect.height / 2;
-        const rotateX = ((y - centerY) / centerY) * -8;
-        const rotateY = ((x - centerX) / centerX) * 8;
-        card.style.transform = 'perspective(600px) rotateX(' + rotateX + 'deg) rotateY(' + rotateY + 'deg) scale3d(1.05,1.05,1.05)';
-        card.style.transition = 'transform 0.08s ease-out';
-        card.classList.add('tilt-active');
-        rafId = null;
-      });
-    }, { passive: true });
-    card.addEventListener('mouseleave', () => {
-      if (rafId) cancelAnimationFrame(rafId);
-      card.style.transform = 'perspective(600px) rotateX(0) rotateY(0) scale3d(1,1,1)';
-      card.style.transition = 'transform 0.4s cubic-bezier(0.34,1.56,0.64,1)';
-      setTimeout(() => card.classList.remove('tilt-active'), 400);
-    }, { passive: true });
-  });
 })();
 
 // ====== HAMBURGER MENU ======
@@ -1180,8 +1166,17 @@ if (testerAvatar) {
   let timeout;
   let rafId = null;
   document.addEventListener('mousemove', (e) => {
+    if (document.body.classList.contains('swarm-rebuilding')) {
+      glow.classList.remove('visible');
+      return;
+    }
     if (rafId) return;
     rafId = requestAnimationFrame(() => {
+      if (document.body.classList.contains('swarm-rebuilding')) {
+        glow.classList.remove('visible');
+        rafId = null;
+        return;
+      }
       glow.style.transform = 'translate3d(' + e.clientX + 'px, ' + e.clientY + 'px, 0) translate(-50%, -50%)';
       glow.classList.add('visible');
       rafId = null;
