@@ -570,17 +570,6 @@ if (copyDevZaloBtn) {
       ]
     },
     {
-      title: 'chẳng giống giáng sinh',
-      artist: 'Lu, Willistic, datfitzx',
-      cover: 'assets/covers/chang-giong-giang-sinh.jpg',
-      cur: '1:18', dur: '3:36', pct: '36%',
-      lyrics: [
-        '“Phố lên đèn, soi màn mưa rơi — đông về khắp nơi mà thiếu hơi ấm ở bên em...”',
-        '“Nếu em thiếu anh cạnh bên, Giáng Sinh chẳng giống Giáng Sinh, chỉ có em một mình...”',
-        '“Chẳng khoảng cách nào mong manh hơn hai màn hình di động...”'
-      ]
-    },
-    {
       title: 'Ai Là Người Thương Em?',
       artist: 'Quân A.P',
       cover: 'assets/covers/ai-la-nguoi-thuong-em.jpg',
@@ -589,6 +578,17 @@ if (copyDevZaloBtn) {
         '“Người con gái anh từng yêu sao rồi? Có một mình đi dưới mưa lúc buồn?”',
         '“Em nói bên anh qua bao nơi em cảm thấy rất nhẹ nhàng — vậy giờ ai là người cho em yên bình?”',
         '“Quên hết bao năm đi bên em anh thật không thể làm được, người mình thương giờ chẳng nhớ tên anh rồi...”'
+      ]
+    },
+    {
+      title: 'chẳng giống giáng sinh',
+      artist: 'Lu, Willistic, datfitzx',
+      cover: 'assets/covers/chang-giong-giang-sinh.jpg',
+      cur: '1:18', dur: '3:36', pct: '36%',
+      lyrics: [
+        '“Phố lên đèn, soi màn mưa rơi — đông về khắp nơi mà thiếu hơi ấm ở bên em...”',
+        '“Nếu em thiếu anh cạnh bên, Giáng Sinh chẳng giống Giáng Sinh, chỉ có em một mình...”',
+        '“Chẳng khoảng cách nào mong manh hơn hai màn hình di động...”'
       ]
     },
     {
@@ -702,14 +702,14 @@ if (copyDevZaloBtn) {
     renderTrack();
     if (timer) {
       clearInterval(timer);
-      timer = setInterval(stepLyric, 3000);
+      timer = setInterval(stepLyric, 5000);
     }
   }
 
   window.startDevSpotify = function() {
     renderTrack();
     if (timer) clearInterval(timer);
-    timer = setInterval(stepLyric, 3000);
+    timer = setInterval(stepLyric, 5000);
   };
 
   window.stopDevSpotify = function() {
