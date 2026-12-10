@@ -444,7 +444,9 @@ function openProfile(m) {
   if (m.name === 'Lại Vũ Nam Khánh') {
     if (defaultInner) defaultInner.style.display = 'none';
     if (devCard) devCard.style.display = 'block';
+    if (typeof window.startDevSpotify === 'function') window.startDevSpotify();
   } else {
+    if (typeof window.stopDevSpotify === 'function') window.stopDevSpotify();
     if (devCard) devCard.style.display = 'none';
     if (defaultInner) defaultInner.style.display = 'flex';
 
@@ -511,6 +513,7 @@ function openProfile(m) {
   modal.style.display='flex'; modal.offsetHeight; modal.classList.add('open');
 }
 function closeProfile() {
+  if (typeof window.stopDevSpotify === 'function') window.stopDevSpotify();
   const modal=document.getElementById('profileModal'); modal.classList.remove('open');
   setTimeout(()=>{modal.style.display='none';},300);
 }
@@ -551,6 +554,167 @@ if (copyDevZaloBtn) {
     }
   });
 }
+
+// ====== DEV SPOTIFY MINI (8 Tracks + 3s Lyrics) ======
+(function initDevSpotify() {
+  const tracks = [
+    {
+      title: 'Bông Hoa Đẹp Nhất',
+      artist: 'Quân A.P',
+      cover: 'assets/bong-hoa-dep-nhat.jpg',
+      cur: '1:42', dur: '4:02', pct: '42%',
+      lyrics: [
+        '“Một người từng là tất cả, nay bỗng hóa thành người dưng...”',
+        '“Bông hoa đẹp nhất chẳng thể giữ riêng cho mình, đành nhìn em hạnh phúc bên người khác...”',
+        '“Có những lời chưa kịp nói, giữ lại thành kỷ niệm thôi...”'
+      ]
+    },
+    {
+      title: 'chẳng giống giáng sinh',
+      artist: 'Lu, Willistic, datfitzx',
+      cover: 'assets/cover-spotify.jpg',
+      cur: '1:18', dur: '3:36', pct: '36%',
+      lyrics: [
+        '“Phố lên đèn, soi màn mưa rơi — đông về khắp nơi mà thiếu hơi ấm ở bên em...”',
+        '“Nếu em thiếu anh cạnh bên, Giáng Sinh chẳng giống Giáng Sinh, chỉ có em một mình...”',
+        '“Chẳng khoảng cách nào mong manh hơn hai màn hình di động...”'
+      ]
+    },
+    {
+      title: 'Ai Là Người Thương Em?',
+      artist: 'Quân A.P',
+      cover: 'assets/bong-hoa-dep-nhat.jpg',
+      cur: '2:05', dur: '4:18', pct: '50%',
+      lyrics: [
+        '“Người con gái anh từng yêu sao rồi? Có một mình đi dưới mưa lúc buồn?”',
+        '“Em nói bên anh qua bao nơi em cảm thấy rất nhẹ nhàng — vậy giờ ai là người cho em yên bình?”',
+        '“Quên hết bao năm đi bên em anh thật không thể làm được, người mình thương giờ chẳng nhớ tên anh rồi...”'
+      ]
+    },
+    {
+      title: 'vết thương',
+      artist: 'Fishy',
+      cover: 'assets/cover-spotify.jpg',
+      cur: '1:10', dur: '3:24', pct: '34%',
+      lyrics: [
+        '“Và anh chỉ muốn ở trong cơn mơ không muốn tỉnh dậy, vì quá chán ghét cái thứ hạnh phúc quanh em hằng ngày...”',
+        '“Và tình yêu kia vụt tắt like a city in the night, anh cầm đôi tay để níu giữ nhưng không thấy em ở lại...”',
+        '“Anh biết là sẽ đau khi thấy em buồn sầu, đợi chờ là sẽ lâu ta chẳng thể giống như ngày đầu...”'
+      ]
+    },
+    {
+      title: 'One More Time',
+      artist: 'Hngle, Zer Nguyễn',
+      cover: 'assets/cover-spotify.jpg',
+      cur: '1:25', dur: '3:12', pct: '45%',
+      lyrics: [
+        '“I did my best to not think of you — it was like a test and I didn’t make it through...”',
+        '“So baby just this one time, just one more chance — I won’t let you down, I need you in my life...”',
+        '“I’m always if you need, I’ll be the bandage if you bleed...”'
+      ]
+    },
+    {
+      title: 'Buông',
+      artist: 'Hngle',
+      cover: 'assets/cover-spotify.jpg',
+      cur: '1:54', dur: '3:45', pct: '51%',
+      lyrics: [
+        '“Từ giờ anh sẽ xóa đi hết kỉ niệm, anh sẽ quên hết thứ anh đã tin...”',
+        '“Nhìn em vui hạnh phúc bên ai rồi mà sao tim anh chẳng đành...”',
+        '“Nếu mai này em tìm được hạnh phúc, hãy chậm lại một phút để lắng nghe nhau thêm...”'
+      ]
+    },
+    {
+      title: 'Ur Last',
+      artist: 'Hngle, 1Sebt',
+      cover: 'assets/cover-spotify.jpg',
+      cur: '0:58', dur: '2:56', pct: '33%',
+      lyrics: [
+        '“If I have to tell you bout my feeling, thì anh chỉ một lòng muốn đến bên để nhìn rõ hơn...”',
+        '“Though I’m not the first one taking you home, but I will be the last one, last drive for u...”',
+        '“Baby it’s you, make my heart beat, make me feel complete...”'
+      ]
+    },
+    {
+      title: 'Tim Em (feat. Bảo Anh)',
+      artist: 'Hngle, Bảo Anh',
+      cover: 'assets/cover-spotify.jpg',
+      cur: '1:33', dur: '3:48', pct: '41%',
+      lyrics: [
+        '“Đi khắp thiên hà, anh vẫn sẽ bước đi để kiếm em — nỗi nhớ nay dường như đang nuốt lấy anh vào màn đêm...”',
+        '“Dù cho em đã có thêm ai rồi, chẳng còn cần anh đâu...”',
+        '“Từ giờ em không phiền anh nữa, anh cũng không cần chờ em nữa...”'
+      ]
+    }
+  ];
+
+  let trackIdx = 0;
+  let lyricIdx = 0;
+  let timer = null;
+
+  const imgEl = document.getElementById('dbAlbumImg');
+  const nameEl = document.getElementById('dbTrackName');
+  const artistEl = document.getElementById('dbTrackArtist');
+  const counterEl = document.getElementById('dbTrackCounter');
+  const lyricEl = document.getElementById('dbLyricText');
+  const fillEl = document.getElementById('dbProgressFill');
+  const curEl = document.getElementById('dbTimeCur');
+  const durEl = document.getElementById('dbTimeDur');
+  const prevBtn = document.getElementById('dbPrevTrack');
+  const nextBtn = document.getElementById('dbNextTrack');
+  const albumWrap = document.getElementById('dbAlbumWrap');
+
+  function renderTrack() {
+    const t = tracks[trackIdx];
+    if (!t) return;
+    if (imgEl) { imgEl.src = t.cover; imgEl.alt = t.title + ' — ' + t.artist; }
+    if (nameEl) nameEl.textContent = t.title;
+    if (artistEl) artistEl.textContent = t.artist;
+    if (counterEl) counterEl.textContent = (trackIdx + 1) + ' / ' + tracks.length;
+    if (fillEl) fillEl.style.width = t.pct;
+    if (curEl) curEl.textContent = t.cur;
+    if (durEl) durEl.textContent = t.dur;
+    if (lyricEl) lyricEl.textContent = t.lyrics[lyricIdx % t.lyrics.length];
+  }
+
+  function stepLyric() {
+    const t = tracks[trackIdx];
+    if (!t || !lyricEl) return;
+    lyricIdx = (lyricIdx + 1) % t.lyrics.length;
+    lyricEl.classList.add('fading');
+    setTimeout(() => {
+      lyricEl.textContent = t.lyrics[lyricIdx];
+      lyricEl.classList.remove('fading');
+    }, 200);
+  }
+
+  function switchTrack(delta) {
+    trackIdx = (trackIdx + delta + tracks.length) % tracks.length;
+    lyricIdx = 0;
+    renderTrack();
+    if (timer) {
+      clearInterval(timer);
+      timer = setInterval(stepLyric, 3000);
+    }
+  }
+
+  window.startDevSpotify = function() {
+    renderTrack();
+    if (timer) clearInterval(timer);
+    timer = setInterval(stepLyric, 3000);
+  };
+
+  window.stopDevSpotify = function() {
+    if (timer) {
+      clearInterval(timer);
+      timer = null;
+    }
+  };
+
+  if (prevBtn) prevBtn.addEventListener('click', (e) => { e.stopPropagation(); switchTrack(-1); });
+  if (nextBtn) nextBtn.addEventListener('click', (e) => { e.stopPropagation(); switchTrack(1); });
+  if (albumWrap) albumWrap.addEventListener('click', (e) => { e.stopPropagation(); switchTrack(1); });
+})();
 document.getElementById('profileModal').addEventListener('click',e=>{if(e.target===document.getElementById('profileModal'))closeProfile();});
 document.addEventListener('keydown', e => {
   if (e.key === 'Escape' && document.getElementById('profileModal').classList.contains('open')) {

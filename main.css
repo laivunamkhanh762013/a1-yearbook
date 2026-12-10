@@ -1527,6 +1527,34 @@ img[loading="lazy"] { background: rgba(255,255,255,0.015); }
   color: #4ade80;
 }
 
+.db-spotify-controls {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.db-track-nav {
+  width: 22px;
+  height: 22px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.05);
+  color: #cbd5e1;
+  font-size: 14px;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background 0.18s ease, border-color 0.18s ease, color 0.18s ease;
+}
+
+.db-track-nav:hover {
+  background: rgba(29, 185, 84, 0.22);
+  border-color: rgba(29, 185, 84, 0.45);
+  color: #ffffff;
+}
+
 .db-spotify-pill {
   font-size: 10px;
   font-weight: 700;
@@ -1535,23 +1563,24 @@ img[loading="lazy"] { background: rgba(255,255,255,0.015); }
   border: 1px solid rgba(29, 185, 84, 0.32);
   padding: 2px 8px;
   border-radius: 999px;
+  font-variant-numeric: tabular-nums;
 }
 
 .db-spotify-body {
   display: flex;
   align-items: center;
-  gap: 13px;
+  gap: 12px;
 }
 
 .db-album-wrap {
-  width: 68px;
-  height: 68px;
-  border-radius: 12px;
+  width: 54px;
+  height: 54px;
+  border-radius: 11px;
   overflow: hidden;
   flex-shrink: 0;
-  cursor: zoom-in;
+  cursor: pointer;
   border: 1px solid rgba(255, 255, 255, 0.14);
-  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.4);
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.4);
 }
 
 .db-album-img {
@@ -1572,7 +1601,7 @@ img[loading="lazy"] { background: rgba(255,255,255,0.015); }
 }
 
 .db-track-name {
-  font-size: 15px;
+  font-size: 14.5px;
   font-weight: 800;
   color: #ffffff;
   white-space: nowrap;
@@ -1581,37 +1610,37 @@ img[loading="lazy"] { background: rgba(255,255,255,0.015); }
 }
 
 .db-track-artist {
-  font-size: 12.5px;
+  font-size: 12px;
   font-weight: 500;
   color: #94a3b8;
   margin-top: 2px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
-.db-eq {
+.db-lyric-box {
+  background: rgba(0, 0, 0, 0.26);
+  border: 1px solid rgba(29, 185, 84, 0.22);
+  border-left: 2.5px solid #1DB954;
+  border-radius: 10px;
+  padding: 9px 11px;
+  min-height: 52px;
   display: flex;
-  align-items: flex-end;
-  gap: 2.5px;
-  margin-top: 8px;
-  height: 12px;
+  align-items: center;
 }
 
-.db-eq span {
-  width: 3px;
-  border-radius: 2px;
-  background: #1DB954;
-  display: inline-block;
-}
-.db-eq span:nth-child(1) { height: 6px; }
-.db-eq span:nth-child(2) { height: 11px; }
-.db-eq span:nth-child(3) { height: 8px; }
-.db-eq span:nth-child(4) { height: 12px; }
-
-.db-eq small {
-  font-size: 10.5px;
-  color: #6ee7b7;
-  margin-left: 6px;
-  line-height: 1;
+.db-lyric-text {
+  font-size: 12px;
   font-weight: 600;
+  line-height: 1.45;
+  color: #e2e8f0;
+  transition: opacity 0.25s ease, transform 0.25s ease;
+}
+
+.db-lyric-text.fading {
+  opacity: 0;
+  transform: translateY(3px);
 }
 
 .db-progress-wrap {
