@@ -581,6 +581,17 @@ if (copyDevZaloBtn) {
       ]
     },
     {
+      title: 'Tim Em (feat. Bảo Anh)',
+      artist: 'Hngle, Bảo Anh',
+      cover: 'assets/covers/tim-em.jpg',
+      cur: '1:33', dur: '3:48', pct: '41%',
+      lyrics: [
+        '“Đi khắp thiên hà, anh vẫn sẽ bước đi để kiếm em — nỗi nhớ nay dường như đang nuốt lấy anh vào màn đêm...”',
+        '“Dù cho em đã có thêm ai rồi, chẳng còn cần anh đâu...”',
+        '“Từ giờ em không phiền anh nữa, anh cũng không cần chờ em nữa...”'
+      ]
+    },
+    {
       title: 'chẳng giống giáng sinh',
       artist: 'Lu, Willistic, datfitzx',
       cover: 'assets/covers/chang-giong-giang-sinh.jpg',
@@ -600,17 +611,6 @@ if (copyDevZaloBtn) {
         '“Và anh chỉ muốn ở trong cơn mơ không muốn tỉnh dậy, vì quá chán ghét cái thứ hạnh phúc quanh em hằng ngày...”',
         '“Và tình yêu kia vụt tắt like a city in the night, anh cầm đôi tay để níu giữ nhưng không thấy em ở lại...”',
         '“Anh biết là sẽ đau khi thấy em buồn sầu, đợi chờ là sẽ lâu ta chẳng thể giống như ngày đầu...”'
-      ]
-    },
-    {
-      title: 'One More Time',
-      artist: 'Hngle, Zer Nguyễn',
-      cover: 'assets/covers/one-more-time.jpg',
-      cur: '1:25', dur: '3:12', pct: '45%',
-      lyrics: [
-        '“I did my best to not think of you — it was like a test and I didn’t make it through...”',
-        '“So baby just this one time, just one more chance — I won’t let you down, I need you in my life...”',
-        '“I’m always if you need, I’ll be the bandage if you bleed...”'
       ]
     },
     {
@@ -636,14 +636,14 @@ if (copyDevZaloBtn) {
       ]
     },
     {
-      title: 'Tim Em (feat. Bảo Anh)',
-      artist: 'Hngle, Bảo Anh',
-      cover: 'assets/covers/tim-em.jpg',
-      cur: '1:33', dur: '3:48', pct: '41%',
+      title: 'One More Time',
+      artist: 'Hngle, Zer Nguyễn',
+      cover: 'assets/covers/one-more-time.jpg',
+      cur: '1:25', dur: '3:12', pct: '45%',
       lyrics: [
-        '“Đi khắp thiên hà, anh vẫn sẽ bước đi để kiếm em — nỗi nhớ nay dường như đang nuốt lấy anh vào màn đêm...”',
-        '“Dù cho em đã có thêm ai rồi, chẳng còn cần anh đâu...”',
-        '“Từ giờ em không phiền anh nữa, anh cũng không cần chờ em nữa...”'
+        '“I did my best to not think of you — it was like a test and I didn’t make it through...”',
+        '“So baby just this one time, just one more chance — I won’t let you down, I need you in my life...”',
+        '“I’m always if you need, I’ll be the bandage if you bleed...”'
       ]
     }
   ];
