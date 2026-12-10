@@ -561,7 +561,7 @@ if (copyDevZaloBtn) {
     {
       title: 'Bông Hoa Đẹp Nhất',
       artist: 'Quân A.P',
-      cover: 'assets/bong-hoa-dep-nhat.jpg',
+      cover: 'assets/covers/bong-hoa-dep-nhat.jpg',
       cur: '1:42', dur: '4:02', pct: '42%',
       lyrics: [
         '“Một người từng là tất cả, nay bỗng hóa thành người dưng...”',
@@ -572,7 +572,7 @@ if (copyDevZaloBtn) {
     {
       title: 'chẳng giống giáng sinh',
       artist: 'Lu, Willistic, datfitzx',
-      cover: 'assets/cover-spotify.jpg',
+      cover: 'assets/covers/chang-giong-giang-sinh.jpg',
       cur: '1:18', dur: '3:36', pct: '36%',
       lyrics: [
         '“Phố lên đèn, soi màn mưa rơi — đông về khắp nơi mà thiếu hơi ấm ở bên em...”',
@@ -583,7 +583,7 @@ if (copyDevZaloBtn) {
     {
       title: 'Ai Là Người Thương Em?',
       artist: 'Quân A.P',
-      cover: 'assets/bong-hoa-dep-nhat.jpg',
+      cover: 'assets/covers/ai-la-nguoi-thuong-em.jpg',
       cur: '2:05', dur: '4:18', pct: '50%',
       lyrics: [
         '“Người con gái anh từng yêu sao rồi? Có một mình đi dưới mưa lúc buồn?”',
@@ -594,7 +594,7 @@ if (copyDevZaloBtn) {
     {
       title: 'vết thương',
       artist: 'Fishy',
-      cover: 'assets/cover-spotify.jpg',
+      cover: 'assets/covers/vet-thuong.jpg',
       cur: '1:10', dur: '3:24', pct: '34%',
       lyrics: [
         '“Và anh chỉ muốn ở trong cơn mơ không muốn tỉnh dậy, vì quá chán ghét cái thứ hạnh phúc quanh em hằng ngày...”',
@@ -605,7 +605,7 @@ if (copyDevZaloBtn) {
     {
       title: 'One More Time',
       artist: 'Hngle, Zer Nguyễn',
-      cover: 'assets/cover-spotify.jpg',
+      cover: 'assets/covers/one-more-time.jpg',
       cur: '1:25', dur: '3:12', pct: '45%',
       lyrics: [
         '“I did my best to not think of you — it was like a test and I didn’t make it through...”',
@@ -616,7 +616,7 @@ if (copyDevZaloBtn) {
     {
       title: 'Buông',
       artist: 'Hngle',
-      cover: 'assets/cover-spotify.jpg',
+      cover: 'assets/covers/buong.jpg',
       cur: '1:54', dur: '3:45', pct: '51%',
       lyrics: [
         '“Từ giờ anh sẽ xóa đi hết kỉ niệm, anh sẽ quên hết thứ anh đã tin...”',
@@ -627,7 +627,7 @@ if (copyDevZaloBtn) {
     {
       title: 'Ur Last',
       artist: 'Hngle, 1Sebt',
-      cover: 'assets/cover-spotify.jpg',
+      cover: 'assets/covers/ur-last.jpg',
       cur: '0:58', dur: '2:56', pct: '33%',
       lyrics: [
         '“If I have to tell you bout my feeling, thì anh chỉ một lòng muốn đến bên để nhìn rõ hơn...”',
@@ -638,7 +638,7 @@ if (copyDevZaloBtn) {
     {
       title: 'Tim Em (feat. Bảo Anh)',
       artist: 'Hngle, Bảo Anh',
-      cover: 'assets/cover-spotify.jpg',
+      cover: 'assets/covers/tim-em.jpg',
       cur: '1:33', dur: '3:48', pct: '41%',
       lyrics: [
         '“Đi khắp thiên hà, anh vẫn sẽ bước đi để kiếm em — nỗi nhớ nay dường như đang nuốt lấy anh vào màn đêm...”',
