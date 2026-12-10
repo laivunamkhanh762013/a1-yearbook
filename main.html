@@ -16,8 +16,8 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Baloo+2:wght@700;800&display=swap" rel="stylesheet">
 
-<link rel="stylesheet" href="gallery.css?v=5">
-<link rel="stylesheet" href="main.css?v=5">
+<link rel="stylesheet" href="gallery.css?v=9">
+<link rel="stylesheet" href="main.css?v=9">
 <script>
   // Chặn truy cập trái phép nếu chưa login qua index.html (cho phép file:/// và localhost để preview thuận tiện)
   if (sessionStorage.getItem('a1_authenticated') !== 'true') {
@@ -72,11 +72,8 @@
 <!-- PARTICLE NETWORK CANVAS -->
 <canvas id="particleCanvas" aria-hidden="true"></canvas>
 
-<!-- CURSOR GLOW & SWARM CURSOR -->
+<!-- CURSOR GLOW -->
 <div class="cursor-glow" id="cursorGlow" aria-hidden="true"></div>
-<canvas id="swarmCursorCanvas" class="swarm-cursor-canvas" aria-hidden="true"></canvas>
-<div id="figmaSwarmLayer" class="figma-swarm-layer" aria-hidden="true"></div>
-<div id="swarmRebuildHud" class="swarm-rebuild-hud" hidden aria-live="polite"><span class="swarm-hud-dot"></span><span id="swarmHudStatus">Swarm đang vẽ: 0/0</span><button type="button" id="swarmSpeedBtn" class="swarm-hud-btn" title="Đổi tốc độ">1×</button><button type="button" id="swarmTourBtn" class="swarm-hud-btn" title="Tự động cuộn trang để Swarm vẽ hết">📜 Tự cuộn</button><button type="button" id="swarmStopBtn" class="swarm-hud-btn swarm-hud-stop">✕ Hiện đủ</button></div>
 
 <!-- NAVBAR -->
 <nav class="navbar" id="mainNavbar">
@@ -95,9 +92,7 @@
   <div class="navbar-menu" id="navbarMenu" role="navigation" aria-label="Chính">
     <a href="#memories">Khoảnh khắc</a>
     <a href="#members">Thành viên</a>
-    <a href="#polls">Bình chọn</a>
     <a href="#timeline">Timeline</a>
-    <button type="button" class="swarm-rebuild-btn" id="swarmRebuildBtn" title="Xem đàn con trỏ Figma vẽ lại trang kỷ yếu">🎨 Swarm Rebuild</button>
   </div>
   <button class="hamburger-btn" id="hamburgerBtn" aria-label="Mở menu điều hướng" aria-expanded="false" aria-controls="mobileOverlay">
     <span></span>
@@ -110,9 +105,7 @@
 <div class="mobile-overlay" id="mobileOverlay" role="dialog" aria-modal="true" aria-label="Menu điều hướng di động">
   <a href="#memories" data-close-overlay>📸 Khoảnh khắc</a>
   <a href="#members" data-close-overlay>👥 Thành viên</a>
-  <a href="#polls" data-close-overlay>🏆 Bình chọn</a>
   <a href="#timeline" data-close-overlay>📅 Timeline</a>
-  <button type="button" class="swarm-rebuild-btn mobile-swarm-btn" id="mobileSwarmRebuildBtn" data-close-overlay>🎨 Chạy Swarm Rebuild</button>
 </div>
 
 <!-- BOTTOM NAV (MOBILE) -->
@@ -124,10 +117,6 @@
   <a href="#members">
     <span class="nav-icon">👥</span>
     <span>Thành viên</span>
-  </a>
-  <a href="#polls">
-    <span class="nav-icon">🏆</span>
-    <span>Bình chọn</span>
   </a>
   <a href="#timeline">
     <span class="nav-icon">📅</span>
@@ -160,41 +149,6 @@
     <div class="class-stat"><span class="class-stat-icon">👩‍🏫</span><div class="class-stat-info"><div class="class-stat-number">1</div><div class="class-stat-label">Giáo viên</div></div></div>
     <div class="class-stat"><span class="class-stat-icon">📸</span><div class="class-stat-info"><div class="class-stat-number">149+</div><div class="class-stat-label">Khoảnh khắc</div></div></div>
     <div class="class-stat"><span class="class-stat-icon">🎂</span><div class="class-stat-info"><div class="class-stat-number">2013</div><div class="class-stat-label">Năm sinh</div></div></div>
-  </div>
-
-  <!-- COUNTDOWN BOX (merged) -->
-  <div class="countdown-box reveal" id="countdownBox">
-    <!-- Summer -->
-    <div class="cd-section cd-summer">
-      <div class="cd-label">☀️ ĐẾM NGƯỢC NGHỈ HÈ</div>
-      <div class="cd-top">
-        <div class="cd-count" id="summerDays">--</div>
-        <div class="cd-sub" id="summerSub">ngày nữa thôi!</div>
-      </div>
-      <div class="prog-row">
-        <span class="prog-label" id="summerStart">--/--</span>
-        <div class="prog-track"><div class="prog-fill summer-fill" id="summerBar" style="width:0%"></div></div>
-        <span class="prog-label" id="summerEnd">--/--</span>
-      </div>
-      <div class="prog-pct" id="summerPct">0%</div>
-    </div>
-
-    <div class="cd-divider"><span>✦</span></div>
-
-    <!-- School -->
-    <div class="cd-section cd-school">
-      <div class="cd-label cd-label-blue">📚 ĐẾM NGƯỢC ĐI HỌC LẠI</div>
-      <div class="cd-top">
-        <div class="cd-count cd-count-blue" id="schoolDays">--</div>
-        <div class="cd-sub cd-sub-blue" id="schoolSub">ngày nữa thôi!</div>
-      </div>
-      <div class="prog-row">
-        <span class="prog-label" id="schoolStart">Hè ( 28/05 )</span>
-        <div class="prog-track"><div class="prog-fill school-fill" id="schoolBar" style="width:0%"></div></div>
-        <span class="prog-label" id="schoolEnd">05/09</span>
-      </div>
-      <div class="prog-pct prog-pct-blue" id="schoolPct">0%</div>
-    </div>
   </div>
 
   <div class="random-box reveal">
@@ -306,18 +260,6 @@
 </section>
 
 
-<!-- POLLS / SUPERLATIVES -->
-<section id="polls" class="polls-section reveal" aria-labelledby="pollsTitle">
-  <div class="polls-header">
-    <div class="polls-badge">🏆 BÌNH CHỌN VUI 7A1</div>
-    <h2 class="section-title" id="pollsTitle">Gương mặt tiêu biểu A1 ✨</h2>
-    <p class="polls-sub">Cùng tìm ra những "chiến thần" huyền thoại gắn liền với thanh xuân của lớp mình nhé!</p>
-  </div>
-  <div class="polls-grid" id="pollsGrid">
-    <!-- Rendered dynamically -->
-  </div>
-</section>
-
 <!-- TIMELINE -->
 <section id="timeline" aria-labelledby="timelineTitle">
   <h2 class="section-title" id="timelineTitle">Dòng thời gian lớp A1</h2>
@@ -343,61 +285,153 @@
     </div>
   </div>
 
-  <!-- Custom Discord / Dev Profile Card for Lại Vũ Nam Khánh -->
-  <div class="discord-profile-card" id="devProfileCard" style="display:none;">
-    <div class="discord-profile-topbar">
-      <div class="discord-topbar-left">
-        <span class="discord-topbar-status-dot"></span>
-        <span class="discord-topbar-title">⚡ Developer Profile</span>
-      </div>
-      <button type="button" class="discord-close-btn" id="closeDevProfile" aria-label="Đóng cửa sổ">✕</button>
+  <!-- Custom Developer Bento Profile Card for Lại Vũ Nam Khánh -->
+  <div class="dev-bento-modal" id="devProfileCard" style="display:none;">
+    <!-- Full-width Collage Cover Banner -->
+    <div class="db-cover" onclick="openZoom('assets/cover-spotify.jpg')" title="Bấm để xem ảnh bìa Collage">
+      <img src="assets/cover-spotify.jpg" alt="Spotify Collage — Dev Khánhh" class="db-cover-img">
+      <div class="db-cover-fade"></div>
+      <span class="db-cover-tag">✦ GEN 2013 · 8A1 · PERSONAL SPACE</span>
+      <button type="button" class="db-close-btn" id="closeDevProfile" onclick="event.stopPropagation()" aria-label="Đóng cửa sổ">✕</button>
     </div>
-    <div class="discord-banner-wrap" onclick="openZoom('assets/vnk_banner.png')" title="Bấm để phóng to banner">
-      <img src="assets/vnk_banner.png" alt="VNK Bách Hóa Bảng" class="discord-banner-img">
-      <div class="discord-banner-zoom-hint">🔍 Bấm để phóng to</div>
-    </div>
-    <div class="discord-avatar-section">
-      <div class="discord-avatar-wrap" onclick="openZoom('assets/LaiVuNamKhanh.jpg')" title="Bấm để phóng to ảnh đại diện">
-        <img src="assets/LaiVuNamKhanh.jpg" alt="Dev Khánhh" class="discord-avatar-img">
-        <span class="discord-avatar-badge" title="Tác giả website">👑</span>
-        <span class="discord-avatar-status-dot" title="Online"></span>
+
+    <!-- Hero Identity Row -->
+    <div class="db-hero-row">
+      <div class="db-avatar-box" onclick="openZoom('assets/LaiVuNamKhanh.jpg')" title="Bấm để xem ảnh đại diện">
+        <img src="assets/LaiVuNamKhanh.jpg" alt="Dev Khánhh" class="db-avatar-img">
+        <span class="db-online-dot" title="Online"></span>
       </div>
-      <div class="discord-user-header">
-        <div class="discord-user-name">
-          Dev Khánhh <span class="discord-verified-badge" title="Verified Creator">✔ DEV</span>
+
+      <div class="db-identity">
+        <div class="db-name-line">
+          <h3 class="db-name">Dev Khánhh</h3>
+          <span class="db-role-badge">CREATOR · DEV</span>
+          <span class="db-class-badge">8A1 · THCS CVA</span>
         </div>
-        <div class="discord-user-sub">@laivunamkhanh · Lại Vũ Nam Khánh</div>
-      </div>
-    </div>
-    <div class="discord-profile-body">
-      <div class="discord-section-title">Personal information</div>
-      
-      <div class="discord-info-row">
-        <div class="discord-info-label">Bio / Giới thiệu</div>
-        <div class="discord-info-val discord-bio-content">
-          <div class="discord-bio-line"><span class="bio-icon">🔥</span> Web lớp : <a href="https://a1cvatt.vercel.app" target="_blank" rel="noopener">A1cvatt.vercel.app</a></div>
-          <div class="discord-bio-line"><span class="bio-icon">📎</span> Mua bảng tại đây : <a href="https://bachhoabang.vn" target="_blank" rel="noopener">Bachhoabang.vn</a></div>
-          <div class="discord-bio-line"><span class="bio-icon">😏</span> Thông thạo Coding Agent &amp; AI Builder</div>
+        <div class="db-subline">
+          <span>Lại Vũ Nam Khánh</span>
+          <span class="db-sep">•</span>
+          <span>07/06/2013</span>
+          <span class="db-sep">•</span>
+          <span>Hà Nội</span>
         </div>
       </div>
 
-      <div class="discord-info-row">
-        <div class="discord-info-label">Roles / Chức danh</div>
-        <div class="discord-badges-wrap">
-          <span class="discord-role-pill dev-role">💻 Web Creator &amp; Lead Dev</span>
-          <span class="discord-role-pill agent-role">🤖 AI Coding Agent Master</span>
-          <span class="discord-role-pill a1-role">🎓 Lớp A1 · THCS CVA</span>
+      <div class="db-status-chip">
+        <span class="db-status-pulse"></span>
+        <span>Đang build web &amp; cày Chess</span>
+      </div>
+    </div>
+
+    <!-- Main Horizontal Bento Grid -->
+    <div class="db-bento">
+      <!-- Left 7 cols: Mindset + Tech + Projects -->
+      <div class="db-card db-card-about">
+        <div class="db-card-head">
+          <span class="db-kicker">MINDSET &amp; STACK</span>
+          <span class="db-kicker-right">AI · WEB · VISUAL</span>
+        </div>
+
+        <blockquote class="db-quote">
+          “Không nói nhiều — làm ra sản phẩm rồi cho xem luôn.”
+        </blockquote>
+
+        <div class="db-pills">
+          <span class="db-pill pill-cyan">AI &amp; Prompting</span>
+          <span class="db-pill pill-violet">Coding Agent</span>
+          <span class="db-pill pill-pink">Web &amp; Vercel</span>
+          <span class="db-pill pill-amber">Thiết kế Gen Z</span>
+          <span class="db-pill pill-blue">Đội tuyển Tin học</span>
+        </div>
+
+        <div class="db-projects">
+          <a href="https://a1cvatt.vercel.app" target="_blank" rel="noopener noreferrer" class="db-proj-link">
+            <span>🌐 a1cvatt.vercel.app</span>
+            <i>↗</i>
+          </a>
+          <a href="https://quizzcvatt8.vercel.app" target="_blank" rel="noopener noreferrer" class="db-proj-link">
+            <span>⚡ quizzcvatt8.vercel.app</span>
+            <i>↗</i>
+          </a>
+          <a href="https://bachhoabang.vn" target="_blank" rel="noopener noreferrer" class="db-proj-link">
+            <span>📎 bachhoabang.vn</span>
+            <i>↗</i>
+          </a>
         </div>
       </div>
 
-      <div class="discord-info-grid">
-        <div class="discord-info-col">
-          <div class="discord-info-label">Birthday / Sinh nhật</div>
-          <div class="discord-info-val">📅 07/06/2013 (🎂 13 tuổi)</div>
+      <!-- Right 5 cols: Spotify Mini -->
+      <div class="db-card db-card-spotify">
+        <div class="db-card-head">
+          <span class="db-spotify-kicker">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="#1DB954" aria-hidden="true"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm4.59 14.42c-.18.29-.56.38-.85.2-2.33-1.42-5.26-1.74-8.71-.95-.33.08-.66-.13-.74-.46-.08-.33.13-.66.46-.74 3.78-.86 7.02-.49 9.64 1.1.29.18.38.56.2.85zm1.22-2.72c-.23.36-.7.48-1.06.25-2.67-1.64-6.74-2.12-9.9-1.16-.41.12-.84-.11-.96-.51-.12-.41.11-.84.51-.96 3.61-1.1 8.1-.57 11.16 1.32.36.22.48.7.25 1.06zm.11-2.83C14.72 8.97 9.44 8.79 6.38 9.72c-.49.15-1.01-.13-1.16-.62-.15-.49.13-1.01.62-1.16 3.51-1.07 9.35-.86 13.02 1.32.44.26.59.83.33 1.27-.26.44-.83.59-1.27.34z"/></svg>
+            ON REPEAT
+          </span>
+          <span class="db-spotify-pill">Spotify</span>
         </div>
-        <div class="discord-info-col">
-          <div class="discord-info-label">Specialty / Điểm mạnh</div>
-          <div class="discord-info-val">⚡ Thiên Tài IT &amp; Sáng tạo</div>
+
+        <div class="db-spotify-body">
+          <div class="db-album-wrap" onclick="openZoom('assets/bong-hoa-dep-nhat.jpg')" title="Bấm để phóng to">
+            <img src="assets/bong-hoa-dep-nhat.jpg" alt="Bông Hoa Đẹp Nhất — Quân A.P" class="db-album-img">
+          </div>
+          <div class="db-track-meta">
+            <div class="db-track-name">Bông Hoa Đẹp Nhất</div>
+            <div class="db-track-artist">Quân A.P</div>
+            <div class="db-eq" aria-hidden="true">
+              <span></span><span></span><span></span><span></span>
+              <small>Late night playlist</small>
+            </div>
+          </div>
+        </div>
+
+        <div class="db-progress-wrap" aria-hidden="true">
+          <div class="db-progress-track"><span class="db-progress-fill"></span></div>
+          <div class="db-progress-time"><span>1:42</span><span>4:02</span></div>
+        </div>
+      </div>
+
+      <!-- Bottom full-width row: 3 Social Cards -->
+      <div class="db-socials-row">
+        <a href="https://www.tiktok.com/@07_th6_13" target="_blank" rel="noopener noreferrer" class="db-social-item db-social-tiktok">
+          <span class="db-social-icon" aria-hidden="true">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none">
+              <path d="M16.6 5.82A4.28 4.28 0 0 1 15.54 3h-3.09v12.4a2.59 2.59 0 0 1-2.59 2.5c-1.42 0-2.6-1.16-2.6-2.6 0-1.72 1.66-3.01 3.37-2.48V9.66c-3.45-.46-6.47 2.22-6.47 5.64 0 3.33 2.76 5.7 5.69 5.7 3.14 0 5.69-2.55 5.69-5.7V9.01a7.35 7.35 0 0 0 4.3 1.38V7.3s-1.88.09-3.24-1.48Z" fill="#25F4EE" transform="translate(-0.6 -0.4)"/>
+              <path d="M16.6 5.82A4.28 4.28 0 0 1 15.54 3h-3.09v12.4a2.59 2.59 0 0 1-2.59 2.5c-1.42 0-2.6-1.16-2.6-2.6 0-1.72 1.66-3.01 3.37-2.48V9.66c-3.45-.46-6.47 2.22-6.47 5.64 0 3.33 2.76 5.7 5.69 5.7 3.14 0 5.69-2.55 5.69-5.7V9.01a7.35 7.35 0 0 0 4.3 1.38V7.3s-1.88.09-3.24-1.48Z" fill="#FE2C55" transform="translate(0.6 0.4)"/>
+              <path d="M16.6 5.82A4.28 4.28 0 0 1 15.54 3h-3.09v12.4a2.59 2.59 0 0 1-2.59 2.5c-1.42 0-2.6-1.16-2.6-2.6 0-1.72 1.66-3.01 3.37-2.48V9.66c-3.45-.46-6.47 2.22-6.47 5.64 0 3.33 2.76 5.7 5.69 5.7 3.14 0 5.69-2.55 5.69-5.7V9.01a7.35 7.35 0 0 0 4.3 1.38V7.3s-1.88.09-3.24-1.48Z" fill="#fff"/>
+            </svg>
+          </span>
+          <span class="db-social-text">
+            <small>TikTok</small>
+            <strong>@07_th6_13</strong>
+          </span>
+          <span class="db-social-arrow">↗</span>
+        </a>
+
+        <a href="https://www.chess.com/member/devkhnhh" target="_blank" rel="noopener noreferrer" class="db-social-item db-social-chess">
+          <span class="db-social-icon" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 32 32">
+              <path d="M16 3.5c-2.3 0-4 1.8-4 4 0 1.3.6 2.4 1.5 3.1-1.7.9-2.7 2.4-2.9 4.1h2.2c-.1 2.4-1 4.9-3.3 6.7-.8.7-1.3 1.6-1.3 2.6V26h15.6v-2c0-1-.5-1.9-1.3-2.6-2.3-1.8-3.2-4.3-3.3-6.7h2.2c-.2-1.7-1.2-3.2-2.9-4.1.9-.7 1.5-1.8 1.5-3.1 0-2.2-1.7-4-4-4Z" fill="#81B64C"/>
+              <rect x="7.5" y="26.5" width="17" height="2.6" rx="1.2" fill="#5D9948"/>
+            </svg>
+          </span>
+          <span class="db-social-text">
+            <small>Chess.com</small>
+            <strong>DevKhnhh</strong>
+          </span>
+          <span class="db-social-arrow">↗</span>
+        </a>
+
+        <div class="db-social-item db-social-zalo">
+          <a href="https://zalo.me/0964976083" target="_blank" rel="noopener noreferrer" class="db-zalo-link">
+            <span class="db-social-icon db-social-icon-white">
+              <img src="assets/zalo-logo.png" alt="Zalo">
+            </span>
+            <span class="db-social-text">
+              <small>Zalo</small>
+              <strong>0964 976 083</strong>
+            </span>
+          </a>
+          <button type="button" class="db-copy-btn" id="copyDevZaloBtn" title="Copy số Zalo">Copy</button>
         </div>
       </div>
     </div>
@@ -418,24 +452,10 @@
 <!-- BACK TO TOP -->
 <button type="button" class="back-to-top" id="backToTop" aria-label="Lên đầu trang">↑</button>
 
-<!-- FLOATING AUDIO CONTROLLER -->
-<div class="audio-controller" id="audioController">
-  <button type="button" class="audio-toggle-btn" id="audioToggleBtn" aria-label="Bật/Tắt nhạc nền lofi thanh xuân" title="Bật/Tắt nhạc nền Lofi Thanh Xuân 🎵">
-    <span class="audio-icon" id="audioIcon">🎵</span>
-    <span class="audio-bars" id="audioBars">
-      <span class="bar bar-1"></span>
-      <span class="bar bar-2"></span>
-      <span class="bar bar-3"></span>
-      <span class="bar bar-4"></span>
-    </span>
-  </button>
-</div>
-
 <script src="https://www.gstatic.com/firebasejs/10.13.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.13.0/firebase-database-compat.js"></script>
-<script src="main.js?v=5"></script>
-<script src="swarm-cursors.js?v=5"></script>
-<script src="gallery.js?v=5"></script>
+<script src="main.js?v=9"></script>
+<script src="gallery.js?v=9"></script>
 
 
 <script>

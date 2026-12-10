@@ -517,6 +517,40 @@ function closeProfile() {
 document.getElementById('closeProfile').onclick = closeProfile;
 const closeDevProfileBtn = document.getElementById('closeDevProfile');
 if (closeDevProfileBtn) closeDevProfileBtn.onclick = closeProfile;
+const copyDevZaloBtn = document.getElementById('copyDevZaloBtn');
+if (copyDevZaloBtn) {
+  let zaloResetTimer = null;
+  copyDevZaloBtn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    const num = '0964976083';
+    const markCopied = () => {
+      copyDevZaloBtn.textContent = 'Đã copy ✓';
+      copyDevZaloBtn.classList.add('copied');
+      clearTimeout(zaloResetTimer);
+      zaloResetTimer = setTimeout(() => {
+        copyDevZaloBtn.textContent = 'Copy';
+        copyDevZaloBtn.classList.remove('copied');
+      }, 1800);
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(num).then(markCopied).catch(() => {
+        const tmp = document.createElement('textarea');
+        tmp.value = num;
+        document.body.appendChild(tmp);
+        tmp.select();
+        try { document.execCommand('copy'); markCopied(); } catch (_) {}
+        document.body.removeChild(tmp);
+      });
+    } else {
+      const tmp = document.createElement('textarea');
+      tmp.value = num;
+      document.body.appendChild(tmp);
+      tmp.select();
+      try { document.execCommand('copy'); markCopied(); } catch (_) {}
+      document.body.removeChild(tmp);
+    }
+  });
+}
 document.getElementById('profileModal').addEventListener('click',e=>{if(e.target===document.getElementById('profileModal'))closeProfile();});
 document.addEventListener('keydown', e => {
   if (e.key === 'Escape' && document.getElementById('profileModal').classList.contains('open')) {
@@ -625,147 +659,6 @@ window.handleRandCardClick = handleRandCardClick;
 document.getElementById('btnRandom').addEventListener('click', pickRandom);
 document.getElementById('randCard').addEventListener('click', handleRandCardClick);
 document.getElementById('randImg').style.display = 'none';
-
-// ====== COUNTDOWN ======
-let prevSummerDays = null;
-let prevSummerH = null, prevSummerM = null, prevSummerS = null;
-let prevSchoolDays = null;
-let prevSchoolH = null, prevSchoolM = null, prevSchoolS = null;
-
-function buildDigitSpan(value, prevValue) {
-  const cls = 'cd-digit' + (prevValue !== null && prevValue !== value ? ' pop' : '');
-  return `<span class="${cls}">${value}</span>`;
-}
-
-function animateCountPop(el) {
-  if (!el) return;
-  el.classList.remove('pop');
-  void el.offsetWidth;
-  el.classList.add('pop');
-}
-
-// ====== ACADEMIC YEAR MILESTONES ======
-function getAcademicMilestones() {
-  const now = new Date();
-  const currentYear = now.getFullYear();
-  const currentMonth = now.getMonth(); // 0 = Jan, 4 = May, 8 = Sept
-  
-  let schoolYearStartYear, schoolYearEndYear;
-  if (currentMonth >= 8) { // Tháng 9 đến tháng 12
-    schoolYearStartYear = currentYear;
-    schoolYearEndYear = currentYear + 1;
-  } else { // Tháng 1 đến tháng 8
-    schoolYearStartYear = currentYear - 1;
-    schoolYearEndYear = currentYear;
-  }
-  
-  const yearStart = new Date(`${schoolYearStartYear}-09-05T07:15:00`);
-  const summerStart = new Date(`${schoolYearEndYear}-05-28T12:00:00`);
-  const summerEnd = new Date(`${schoolYearEndYear}-05-27T09:00:00`);
-  const schoolStart = new Date(`${schoolYearEndYear}-09-05T07:15:00`);
-  
-  return { now, yearStart, summerStart, summerEnd, schoolStart, schoolYearStartYear, schoolYearEndYear };
-}
-
-// Summer Countdown
-function updateSummer(){
-  const { now, yearStart, summerStart, schoolYearStartYear } = getAcademicMilestones();
-  const summerStartEl = document.getElementById('summerStart');
-  if (summerStartEl) summerStartEl.textContent = `05/09/${schoolYearStartYear}`;
-  const summerEndEl = document.getElementById('summerEnd');
-  if (summerEndEl) summerEndEl.textContent = '28/05 ☀️';
-
-  const diff = summerStart - now;
-  if(diff <= 0){
-    const sd = document.getElementById('summerDays');
-    if (sd) { sd.textContent = '🎉'; sd.dataset.ended = 'true'; }
-    const sub = document.getElementById('summerSub');
-    if (sub) sub.textContent = 'ĐÃ NGHỈ HÈ RỒI!!! 🌴';
-    const sbar = document.getElementById('summerBar');
-    if (sbar) sbar.style.width = '100%';
-    const spct = document.getElementById('summerPct');
-    if (spct) spct.textContent = '100% — Hè rực rỡ đây rồi!!! 🔥';
-    return;
-  }
-  const pct = Math.max(0, Math.min(100, ((now - yearStart) / (summerStart - yearStart)) * 100));
-  const d = Math.floor(diff / 86400000);
-  const h = Math.floor((diff % 86400000) / 3600000);
-  const m = Math.floor((diff % 3600000) / 60000);
-  const s = Math.floor((diff % 60000) / 1000);
-
-  const el = document.getElementById('summerDays');
-  if (el) {
-    const subText = d >= 7 ? `${Math.floor(d / 7)} tuần` : '';
-    el.innerHTML = subText ? `${d} <span class="cd-count-sub">ngày (${subText})</span>` : `${d} <span class="cd-count-sub">ngày</span>`;
-    if (prevSummerDays !== null && prevSummerDays !== d) animateCountPop(el);
-  }
-  prevSummerDays = d;
-  const subEl = document.getElementById('summerSub');
-  if (subEl) {
-    subEl.innerHTML = `còn ${buildDigitSpan(h, prevSummerH)}h ${buildDigitSpan(m, prevSummerM)}p ${buildDigitSpan(s, prevSummerS)}s nữa thôi! 🌴`;
-  }
-  prevSummerH = h; prevSummerM = m; prevSummerS = s;
-  const summerBar = document.getElementById('summerBar');
-  if (summerBar) {
-    summerBar.classList.remove('loading');
-    summerBar.style.width = pct.toFixed(1) + '%';
-  }
-  const summerPct = document.getElementById('summerPct');
-  if (summerPct) summerPct.textContent = pct.toFixed(1) + '% năm học đã qua';
-}
-
-updateSummer();
-document.getElementById('summerBar')?.classList.remove('loading');
-setInterval(updateSummer, 1000);
-
-// Back to School Countdown
-function updateBackToSchool(){
-  const { now, summerEnd, schoolStart } = getAcademicMilestones();
-  const diff = schoolStart - now;
-  if(diff <= 0){
-    const sde = document.getElementById('schoolDays');
-    if (sde) { sde.textContent = '🎒'; sde.dataset.ended = 'true'; }
-    const sub = document.getElementById('schoolSub');
-    if (sub) sub.textContent = 'ĐÃ ĐI HỌC RỒI!!! 📖';
-    const sbar = document.getElementById('schoolBar');
-    if (sbar) sbar.style.width = '100%';
-    const spct = document.getElementById('schoolPct');
-    if (spct) spct.textContent = '100% — Chúc mừng năm học mới! 📚';
-    return;
-  }
-  const totalHoliday = schoolStart - summerEnd;
-  const pct = totalHoliday > 0 ? Math.min(100, Math.max(0, ((now - summerEnd) / totalHoliday) * 100)) : 0;
-  const d = Math.floor(diff / 86400000);
-  const h = Math.floor((diff % 86400000) / 3600000);
-  const m = Math.floor((diff % 3600000) / 60000);
-  const s = Math.floor((diff % 60000) / 1000);
-
-  const el = document.getElementById('schoolDays');
-  if (el) {
-    const subText = d >= 7 ? `${Math.floor(d / 7)} tuần` : '';
-    el.innerHTML = subText ? `${d} <span class="cd-count-sub">ngày (${subText})</span>` : `${d} <span class="cd-count-sub">ngày</span>`;
-    if (prevSchoolDays !== null && prevSchoolDays !== d) animateCountPop(el);
-  }
-  prevSchoolDays = d;
-  const subEl = document.getElementById('schoolSub');
-  if (subEl) {
-    subEl.innerHTML = `còn ${buildDigitSpan(h, prevSchoolH)}h ${buildDigitSpan(m, prevSchoolM)}p ${buildDigitSpan(s, prevSchoolS)}s nữa thôi! 📖`;
-  }
-  prevSchoolH = h; prevSchoolM = m; prevSchoolS = s;
-  const schoolBar = document.getElementById('schoolBar');
-  if (schoolBar) {
-    schoolBar.classList.remove('loading');
-    schoolBar.style.width = pct.toFixed(1) + '%';
-  }
-  const schoolPct = document.getElementById('schoolPct');
-  if (schoolPct) schoolPct.textContent = pct.toFixed(1) + '% kỳ nghỉ hè đã qua';
-}
-
-updateBackToSchool();
-document.getElementById('schoolBar')?.classList.remove('loading');
-setInterval(updateBackToSchool, 1000);
-
-
 
 // ====== LOADING SCREEN ======
 (function(){
@@ -1264,297 +1157,6 @@ if (testerAvatar) {
   } catch (err) {
     console.warn('Realtime presence error:', err);
   }
-})();
-
-// ============================================================
-// 1. SOUND & MUSIC ENGINE (Web Audio API Synthesizer - 0 Dependency)
-// ============================================================
-const SoundEngine = (function() {
-  let ctx = null;
-  let isMusicPlaying = false;
-  let musicTimer = null;
-  let step = 0;
-
-  function getCtx() {
-    if (!ctx) {
-      const AudioCtx = window.AudioContext || window.webkitAudioContext;
-      if (AudioCtx) ctx = new AudioCtx();
-    }
-    if (ctx && ctx.state === 'suspended') {
-      ctx.resume().catch(() => {});
-    }
-    return ctx;
-  }
-
-  // Soft sound effects
-  function playTone(freq, type = 'sine', duration = 0.15, gainVal = 0.12) {
-    try {
-      const c = getCtx();
-      if (!c) return;
-      const osc = c.createOscillator();
-      const gain = c.createGain();
-      osc.type = type;
-      osc.frequency.setValueAtTime(freq, c.currentTime);
-      gain.gain.setValueAtTime(gainVal, c.currentTime);
-      gain.gain.exponentialRampToValueAtTime(0.0001, c.currentTime + duration);
-      osc.connect(gain);
-      gain.connect(c.destination);
-      osc.start();
-      osc.stop(c.currentTime + duration);
-    } catch (e) {}
-  }
-
-  function playPop() {
-    playTone(420, 'sine', 0.08, 0.08);
-  }
-
-  function playDing() {
-    playTone(880, 'sine', 0.35, 0.1);
-    setTimeout(() => playTone(1320, 'sine', 0.45, 0.08), 80);
-  }
-
-  function playSparkle() {
-    [523.25, 659.25, 783.99, 1046.50].forEach((freq, i) => {
-      setTimeout(() => playTone(freq, 'triangle', 0.28, 0.07), i * 70);
-    });
-  }
-
-  // Lofi Background Chords: Cmaj7 -> Am7 -> Fmaj7 -> G7
-  const chords = [
-    [261.63, 329.63, 392.00, 493.88], // Cmaj7
-    [220.00, 261.63, 329.63, 392.00], // Am7
-    [174.61, 220.00, 261.63, 329.63], // Fmaj7
-    [196.00, 246.94, 293.66, 349.23]  // G7
-  ];
-
-  function playChordNote(freq, delay, dur) {
-    try {
-      const c = getCtx();
-      if (!c || !isMusicPlaying) return;
-      setTimeout(() => {
-        if (!isMusicPlaying) return;
-        const osc = c.createOscillator();
-        const gain = c.createGain();
-        const filter = c.createBiquadFilter();
-        
-        osc.type = 'triangle';
-        osc.frequency.setValueAtTime(freq, c.currentTime);
-        filter.type = 'lowpass';
-        filter.frequency.setValueAtTime(800, c.currentTime);
-
-        gain.gain.setValueAtTime(0.001, c.currentTime);
-        gain.gain.linearRampToValueAtTime(0.045, c.currentTime + 0.4);
-        gain.gain.exponentialRampToValueAtTime(0.0001, c.currentTime + dur);
-
-        osc.connect(filter);
-        filter.connect(gain);
-        gain.connect(c.destination);
-
-        osc.start();
-        osc.stop(c.currentTime + dur);
-      }, delay);
-    } catch (e) {}
-  }
-
-  function nextMusicStep() {
-    if (!isMusicPlaying) return;
-    const chord = chords[step % chords.length];
-    chord.forEach((freq, i) => {
-      playChordNote(freq, i * 140, 3.2);
-    });
-    step++;
-    musicTimer = setTimeout(nextMusicStep, 2600);
-  }
-
-  function toggleMusic() {
-    const ctrl = document.getElementById('audioController');
-    getCtx();
-    isMusicPlaying = !isMusicPlaying;
-    if (ctrl) ctrl.classList.toggle('playing', isMusicPlaying);
-    if (isMusicPlaying) {
-      nextMusicStep();
-    } else {
-      clearTimeout(musicTimer);
-    }
-    return isMusicPlaying;
-  }
-
-  return { playPop, playDing, playSparkle, toggleMusic };
-})();
-
-// Attach Audio Toggle
-document.addEventListener('click', (e) => {
-  if (e.target.closest('#audioToggleBtn')) {
-    SoundEngine.toggleMusic();
-  }
-});
-
-// Attach subtle sound to buttons
-document.addEventListener('click', (e) => {
-  if (e.target.closest('button, .filter-pill, .poll-opt-btn')) {
-    SoundEngine.playPop();
-  }
-}, { passive: true });
-
-
-// ============================================================
-
-// ============================================================
-// 3. CLASS SUPERLATIVES & POLLS ("Bình Chọn A1")
-// ============================================================
-(function initPollsSystem() {
-  const pollsGrid = document.getElementById('pollsGrid');
-  if (!pollsGrid) return;
-
-  const defaultPolls = [
-    {
-      id: 'cai_hai',
-      title: '🎭 Cây hài số 1 lớp A1',
-      options: [
-        { id: 'nam_khanh', name: 'Lại Vũ Nam Khánh', votes: 18 },
-        { id: 'phuc_hung', name: 'Nguyễn Đình Phúc Hưng', votes: 14 },
-        { id: 'tung_bach', name: 'Nguyễn Tùng Bách', votes: 9 },
-        { id: 'lam_tue', name: 'Bùi Lâm Tuệ', votes: 11 }
-      ]
-    },
-    {
-      id: 'hoc_ba',
-      title: '🧠 Học bá toàn năng',
-      options: [
-        { id: 'thuy_chi', name: 'Nguyễn Thùy Chi', votes: 22 },
-        { id: 'gia_linh_ngo', name: 'Ngô Gia Linh', votes: 16 },
-        { id: 'gia_linh_tran', name: 'Trần Gia Linh', votes: 19 },
-        { id: 'thanh_binh', name: 'Dương Thanh Bình', votes: 12 }
-      ]
-    },
-    {
-      id: 'the_thao',
-      title: '⚡ Chiến thần thể thao',
-      options: [
-        { id: 'minh_khang_le', name: 'Lê Minh Khang', votes: 20 },
-        { id: 'minh_khang_nguyen', name: 'Nguyễn Minh Khang', votes: 15 },
-        { id: 'minh_quan', name: 'Trần Minh Quân', votes: 17 },
-        { id: 'xuan_phuc', name: 'Vũ Xuân Phúc', votes: 10 }
-      ]
-    },
-    {
-      id: 'sleep_master',
-      title: '😴 Thánh ngủ gật đỉnh cao',
-      options: [
-        { id: 'thuy_an', name: 'Phạm Thúy An', votes: 26 },
-        { id: 'bao_minh', name: 'Lê Duy Bảo Minh', votes: 13 },
-        { id: 'nguyen_khoi', name: 'Đỗ Khắc Nguyên Khôi', votes: 8 },
-        { id: 'cam_tu', name: 'Hoàng Cẩm Tú', votes: 10 }
-      ]
-    }
-  ];
-
-  // Load from localStorage or default
-  function getPollsState() {
-    try {
-      const local = localStorage.getItem('a1_polls_data');
-      if (local) return JSON.parse(local);
-    } catch(e) {}
-    return defaultPolls;
-  }
-
-  function savePollsState(data) {
-    try {
-      localStorage.setItem('a1_polls_data', JSON.stringify(data));
-    } catch(e) {}
-  }
-
-  let currentPolls = getPollsState();
-
-  function renderPolls() {
-    pollsGrid.innerHTML = '';
-    currentPolls.forEach(poll => {
-      const totalVotes = poll.options.reduce((sum, o) => sum + o.votes, 0) || 1;
-      const userVoted = localStorage.getItem('a1_voted_' + poll.id);
-
-      const card = document.createElement('div');
-      card.className = 'poll-card';
-
-      const optionsHtml = poll.options.map(opt => {
-        const pct = Math.round((opt.votes / totalVotes) * 100);
-        const isSelected = userVoted === opt.id;
-        return `
-          <button type="button" class="poll-opt-btn ${isSelected ? 'user-voted' : ''}" data-poll="${poll.id}" data-opt="${opt.id}" ${userVoted ? 'disabled' : ''}>
-            <div class="poll-bar-fill" style="width: ${pct}%"></div>
-            <div class="poll-opt-content">
-              <span class="poll-candidate-name">${isSelected ? '✅ ' : ''}${opt.name}</span>
-              <span class="poll-candidate-pct">${pct}% (${opt.votes})</span>
-            </div>
-          </button>
-        `;
-      }).join('');
-
-      card.innerHTML = `
-        <div class="poll-title">
-          <span>${poll.title}</span>
-          ${userVoted ? '<span class="poll-voted-badge" style="font-size:12px;color:#00f5d4;font-weight:700;">Đã bình chọn ✅</span>' : ''}
-        </div>
-        <div class="poll-options">${optionsHtml}</div>
-      `;
-
-      pollsGrid.appendChild(card);
-    });
-  }
-
-  renderPolls();
-
-  // Handle voting
-  pollsGrid.addEventListener('click', (e) => {
-    const btn = e.target.closest('.poll-opt-btn');
-    if (!btn || btn.disabled) return;
-
-    const pollId = btn.dataset.poll;
-    const optId = btn.dataset.opt;
-    if (localStorage.getItem('a1_voted_' + pollId)) return;
-
-    // Update local state
-    const poll = currentPolls.find(p => p.id === pollId);
-    if (!poll) return;
-    const opt = poll.options.find(o => o.id === optId);
-    if (!opt) return;
-
-    opt.votes++;
-    localStorage.setItem('a1_voted_' + pollId, optId);
-    savePollsState(currentPolls);
-
-    // Sync to Firebase if available
-    try {
-      if (typeof firebase !== 'undefined' && firebase.database) {
-        firebase.database().ref(`polls/${pollId}/${optId}`).transaction(curr => (curr || 0) + 1);
-      }
-    } catch(err) {}
-
-    SoundEngine.playDing();
-    if (typeof spawnConfetti === 'function') spawnConfetti(35);
-    renderPolls();
-  });
-
-  // Realtime Firebase sync listener
-  try {
-    if (typeof firebase !== 'undefined' && firebase.database) {
-      firebase.database().ref('polls').on('value', (snap) => {
-        const val = snap.val();
-        if (val) {
-          currentPolls.forEach(poll => {
-            if (val[poll.id]) {
-              poll.options.forEach(opt => {
-                if (typeof val[poll.id][opt.id] === 'number') {
-                  opt.votes = Math.max(opt.votes, val[poll.id][opt.id]);
-                }
-              });
-            }
-          });
-          savePollsState(currentPolls);
-          renderPolls();
-        }
-      });
-    }
-  } catch(e) {}
 })();
 
 // ====== MUTUAL PAUSE FOR FEATURED VIDEOS ======
