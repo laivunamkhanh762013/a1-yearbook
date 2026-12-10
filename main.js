@@ -564,9 +564,9 @@ if (copyDevZaloBtn) {
       cover: 'assets/covers/bong-hoa-dep-nhat.jpg',
       cur: '1:42', dur: '4:02', pct: '42%',
       lyrics: [
-        '“Một người từng là tất cả, nay bỗng hóa thành người dưng...”',
-        '“Bông hoa đẹp nhất chẳng thể giữ riêng cho mình, đành nhìn em hạnh phúc bên người khác...”',
-        '“Có những lời chưa kịp nói, giữ lại thành kỷ niệm thôi...”'
+        '“Vì em không yêu anh như anh yêu em”',
+        '“Vì em xem anh chỉ là nhất thời”',
+        '“Người mới chơi vơi như anh, làm sao anh mơ có em”'
       ]
     },
     {
@@ -680,10 +680,18 @@ if (copyDevZaloBtn) {
   function stepLyric() {
     const t = tracks[trackIdx];
     if (!t || !lyricEl) return;
-    lyricIdx = (lyricIdx + 1) % t.lyrics.length;
+    const nextLyricIdx = lyricIdx + 1;
+    const advancingTrack = nextLyricIdx >= t.lyrics.length;
     lyricEl.classList.add('fading');
     setTimeout(() => {
-      lyricEl.textContent = t.lyrics[lyricIdx];
+      if (advancingTrack) {
+        trackIdx = (trackIdx + 1) % tracks.length;
+        lyricIdx = 0;
+        renderTrack();
+      } else {
+        lyricIdx = nextLyricIdx;
+        lyricEl.textContent = t.lyrics[lyricIdx];
+      }
       lyricEl.classList.remove('fading');
     }, 200);
   }
